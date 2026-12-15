@@ -6,6 +6,8 @@ import HeroPlan from './HeroPlan.astro';
 import Glyph from './Glyph.astro';
 import Logo from './Logo.astro';
 import Saved from './Saved.astro';
+import MaterialBoard from '../features/material-board/MaterialBoard.astro';
+import { en as mbEn, ar as mbAr } from '../features/material-board/strings';
 import Photo from '../Photo.astro';
 import { photosFor } from '../photo';
 
@@ -15,6 +17,7 @@ const t = content[lang];
 const p = t.projects;
 const ph = photosFor('haddad-build');
 const q = t.quote;
+const mb = lang === 'ar' ? mbAr : mbEn;
 
 const projects = projectData.map((d) => ({ ...d, ...p.items[d.id as keyof typeof p.items] }));
 const featured = ['dabouq-kitchen', 'khalda-ensuite', 'jubeiha-apartment']
@@ -408,6 +411,13 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
         ))}
       </div>
 
+      <div class="hb-wrap">
+        <a class="hb-textlink" href="#/materials">
+          {mb.open}
+          <svg class="hb-arrow" width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+        </a>
+      </div>
+
       <section class="hb-sec hb-std" aria-labelledby="hb-h-std">
         <div class="hb-wrap">
           <header class="hb-sechead">
@@ -681,6 +691,10 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
       <Saved lang={lang} />
     </section>
 
+    <section class="hb-view" data-view="materials" aria-labelledby="hb-h-mat" hidden>
+      <MaterialBoard lang={lang} />
+    </section>
+
     <section class="hb-view hb-404" data-view="notfound" aria-labelledby="hb-h-404" hidden>
       <div class="hb-wrap">
         <p class="hb-label" data-rise style="--i:0">{t.notFound.code}</p>
@@ -736,6 +750,7 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
       <div class="hb-foot__big" aria-hidden="true">{t.brand.name}</div>
       <div class="hb-foot__bot">
         <p>{t.footer.legal}</p>
+        <a class="hb-foot__alink" href="#/materials">{mb.open}</a>
         <button type="button" class="hb-foot__top-btn" data-to-top>
           {t.footer.top}
           <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 15V4M4.5 8 9 3.5 13.5 8" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
@@ -752,7 +767,7 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
   :where(.hb ul, .hb ol) { padding: 0; list-style: none; }
   :where(.hb button, .hb input, .hb select, .hb textarea) { font: inherit; color: inherit; }
 </style>
-<style>
+<style is:global>
   /* ───────── tokens ───────── */
   .hb {
     --ink: #13233a;
@@ -1510,6 +1525,7 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
     color: transparent; -webkit-text-stroke: 1.5px rgba(159, 183, 217, 0.35); white-space: nowrap; user-select: none;
   }
   .hb:lang(ar) .hb-foot__big { letter-spacing: 0; line-height: 1.1; font-size: clamp(3.4rem, 12vw, 11rem); }
+  .hb-foot__alink { color: #d9e3f1; font: 500 12px/1.5 var(--f-mono); text-underline-offset: 4px; }
   .hb-foot__bot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-block: 22px 80px; border-top: 1px solid rgba(247, 246, 242, 0.12); font: 400 12px/1.5 var(--f-mono); color: #8ea2bd; }
   .hb-foot__top-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; background: transparent; border: 1px solid rgba(247, 246, 242, 0.3); color: var(--paper); cursor: pointer; font: 500 12px/1 var(--f-mono); }
   .hb-foot__top-btn:hover { background: var(--yellow); color: var(--ink); border-color: var(--yellow); }
@@ -1627,7 +1643,7 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
     /* ── router ── */
     const views = $$('[data-view]');
     const navLinks = $$<HTMLAnchorElement>('[data-navlink]');
-    const routes = ['home', 'projects', 'services', 'quote'];
+    const routes = ['home', 'projects', 'services', 'quote', 'materials'];
     const plan = $('[data-plan]');
     let current = '';
 
