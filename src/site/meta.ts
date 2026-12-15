@@ -41,6 +41,7 @@ export const meta: DemoMeta = {
       'Comfort settings: text size, stronger contrast, a plain font and reduced motion',
       'Installable app that opens without a connection',
       'Privacy centre: see, export, restore or delete everything saved on the device',
+      'Payment schedule: a saved estimate in four milestone payments, marked paid, with due and overdue dates',
     ],
     ar: [
       'حاسبة تسعير فورية بنطاق سعر مباشر بالدينار',
@@ -65,12 +66,13 @@ export const meta: DemoMeta = {
       'إعدادات الراحة: حجم النص وتباين أقوى وخط بسيط وحركة أقل',
       'تطبيق قابل للتثبيت يفتح دون إنترنت',
       'مركز الخصوصية: عرض كل ما حُفظ على الجهاز أو تصديره أو استعادته أو حذفه',
+      'جدول الدفعات: تقدير محفوظ في أربع دفعات على مراحل الشغل، مع تعليم المدفوع والمواعيد والمتأخر',
     ],
   },
-  views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'glossary', 'snags', 'style', 'comfort', 'offline', 'privacy'],
+  views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'payments', 'glossary', 'snags', 'style', 'comfort', 'offline', 'privacy'],
   pages: {
-    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board', 'Timeline', 'Calculator', 'Room planner', 'Permit guide', 'Budget splitter', 'Building words', 'Snag list', 'Style quiz', 'Comfort settings', 'Offline app', 'Privacy centre'],
-    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد', 'الجدول الزمني', 'الحاسبة', 'مخطط الغرفة', 'دليل التصاريح', 'موزّع الميزانية', 'مفردات البناء', 'قائمة الملاحظات', 'اختبار الأسلوب', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية'],
+    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board', 'Timeline', 'Calculator', 'Room planner', 'Permit guide', 'Budget splitter', 'Payment schedule', 'Building words', 'Snag list', 'Style quiz', 'Comfort settings', 'Offline app', 'Privacy centre'],
+    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد', 'الجدول الزمني', 'الحاسبة', 'مخطط الغرفة', 'دليل التصاريح', 'موزّع الميزانية', 'جدول الدفعات', 'مفردات البناء', 'قائمة الملاحظات', 'اختبار الأسلوب', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية'],
   },
   palette: [
     { name: { en: 'Site ink', ar: 'حبر الموقع' }, hex: '#13233a' },

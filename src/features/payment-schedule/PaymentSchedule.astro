@@ -1,0 +1,314 @@
+---
+// Payment schedule: a saved estimate split into four milestones along the job, with paid marks and a printable sheet.
+// Rules in logic.ts, wording in strings.ts.
+import type { Lang } from '../../types';
+import { en, ar } from './strings';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const locale = lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB';
+---
+<section class="hb-view kt-view" data-view="payments" aria-labelledby="hb-h-pay" hidden>
+  <div class="hb-wrap hb-ps" data-ps data-locale={locale} data-copy={JSON.stringify(s)}>
+    <p class="hb-label">{s.label}</p>
+    <h1 class="hb-h1" id="hb-h-pay" tabindex="-1">{s.title}</h1>
+    <p class="kt-lead">{s.intro}</p>
+
+    <div class="kt-grid">
+      <section class="kt-card" aria-labelledby="hb-ps-form">
+        <h2 id="hb-ps-form">{s.form.title}</h2>
+        <div data-ps-form>
+          <label class="kt-field">{s.form.estimate}<select data-ps-pick></select></label>
+          <p class="hb-ps__hint">{s.form.estimateHint}</p>
+          <label class="kt-field">{s.form.start}<input type="date" data-ps-start /></label>
+          <p class="hb-ps__hint">{s.form.startHint}</p>
+          <button class="hb-btn hb-btn--line" type="button" data-ps-reset>{s.form.reset}</button>
+        </div>
+        <p data-ps-none hidden>{s.form.none} <a class="hb-textlink" href="#/quote">{s.form.goQuote}</a></p>
+        <p class="kt-status" data-ps-broken role="status" hidden>{s.form.broken}</p>
+      </section>
+
+      <section class="kt-card hb-ps__sum" aria-labelledby="hb-ps-sum" data-ps-sum hidden>
+        <h2 id="hb-ps-sum" data-ps-job></h2>
+        <dl>
+          <dt>{s.summary.total}</dt><dd data-ps-total></dd>
+          <dt>{s.summary.paid}</dt><dd data-ps-paid></dd>
+          <dt>{s.summary.open}</dt><dd data-ps-open></dd>
+          <dt>{s.summary.overdue}</dt><dd data-ps-overdue></dd>
+        </dl>
+      </section>
+    </div>
+
+    <section class="hb-ps__path-sec" aria-labelledby="hb-ps-path" data-ps-sec hidden>
+      <div class="hb-ps__head">
+        <h2 id="hb-ps-path">{lang === 'ar' ? 'على طول الشغل' : 'Along the job'}</h2>
+        <button class="hb-btn hb-btn--line" type="button" data-ps-print>{s.print}</button>
+      </div>
+      <div class="hb-ps__bar" aria-hidden="true" data-ps-bar></div>
+      <ol class="hb-ps__path" data-ps-path></ol>
+    </section>
+
+    <p class="kt-status" role="status" aria-live="polite" data-ps-status></p>
+    <p class="hb-ps__note">{s.note}</p>
+  </div>
+  <div class="hb-ps-sheet" data-ps-sheet aria-hidden="true"></div>
+</section>
+
+<style is:global>
+  .hb-ps { display: grid; gap: 22px; max-width: 1040px; }
+  .hb-ps__hint { font-size: 0.9rem; color: var(--muted); margin: -6px 0 14px; line-height: 1.5; }
+  .hb-ps__sum dl { display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; margin: 0; }
+  .hb-ps__sum dt { color: var(--muted); }
+  .hb-ps__sum dd { margin: 0; font: 600 1.05rem/1.3 var(--f-mono); text-align: end; font-variant-numeric: tabular-nums; }
+  .hb-ps__sum dd[data-tone='overdue'] { color: var(--solid); background: var(--yellow); padding-inline: 6px; }
+  .hb-ps__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .hb-ps__head h2 { margin: 0; font-size: 1.25rem; }
+  .hb-ps__bar { display: flex; min-height: 44px; border: 2px solid var(--ink); overflow: hidden; margin-bottom: 28px; }
+  .hb-ps__seg { display: flex; align-items: center; justify-content: center; min-width: 0; padding-inline: 4px; font: 600 13px/1 var(--f-mono); color: var(--ink); background: var(--blue-soft); border-inline-end: 2px solid var(--ink); overflow: hidden; white-space: nowrap; }
+  .hb-ps__seg:last-child { border-inline-end: 0; }
+  .hb-ps__seg[data-status='paid'] { background: var(--ink); color: var(--white); }
+  .hb-ps__seg[data-status='overdue'] { background: var(--yellow); color: var(--solid); }
+  .hb-ps__path { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; grid-template-columns: 1fr; }
+  .hb-ps__stop { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 14px; align-items: start; min-width: 0; }
+  .hb-ps__node { display: block; position: relative; z-index: 1; width: 30px; height: 30px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); }
+  .hb-ps__stop[data-status='paid'] .hb-ps__node { background: var(--ink); }
+  .hb-ps__stop[data-status='overdue'] .hb-ps__node { background: var(--yellow); border-color: var(--solid); box-shadow: 0 0 0 4px color-mix(in srgb, var(--yellow) 35%, transparent); }
+  .hb-ps__stop[data-status='due'] .hb-ps__node { border-color: var(--blue); box-shadow: 0 0 0 4px var(--blue-soft); }
+  .hb-ps__stop[data-status='later'] .hb-ps__node { border-style: dashed; }
+  .hb-ps__body { min-width: 0; display: grid; gap: 6px; padding-block-end: 4px; }
+  .hb-ps__pct { margin: 0; font: 500 12px/1.3 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .hb-ps__name { margin: 0; font-size: 1.05rem; font-weight: 700; line-height: 1.3; }
+  .hb-ps__amt { margin: 0; font: 600 1.5rem/1.2 var(--f-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .hb-ps__amt small { font-size: 0.6em; font-weight: 500; }
+  .hb-ps__due { margin: 0; font-size: 0.92rem; color: var(--muted); line-height: 1.5; }
+  .hb-ps__chip { justify-self: start; display: inline-flex; align-items: center; min-height: 26px; padding: 2px 10px; border: 1.5px solid var(--ink); font: 600 12px/1 var(--f-mono); text-transform: uppercase; letter-spacing: 0.05em; }
+  .hb-ps__stop[data-status='paid'] .hb-ps__chip { background: var(--ink); color: var(--white); }
+  .hb-ps__stop[data-status='overdue'] .hb-ps__chip { background: var(--yellow); color: var(--solid); border-color: var(--solid); }
+  .hb-ps__stop .hb-btn { justify-self: start; min-height: 44px; padding-block: 8px; }
+  .hb-ps__note { margin: 0; font-size: 0.9rem; color: var(--muted); line-height: 1.6; max-width: 70ch; }
+  .hb-ps-sheet { display: none; }
+  @media (min-width: 760px) {
+    .hb-ps__path { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+    .hb-ps__path::before { content: ''; position: absolute; inset-inline: 12.5%; top: 14px; height: 2px; background: var(--line); }
+    .hb-ps__stop { display: block; }
+    .hb-ps__node { margin-block-end: 16px; }
+  }
+  @media (max-width: 759px) {
+    .hb-ps__path::before { content: ''; position: absolute; inset-inline-start: 14px; top: 16px; bottom: 16px; width: 2px; background: var(--line); }
+  }
+  @media (prefers-reduced-motion: reduce) { .hb-ps * { transition: none !important; } }
+  @media print {
+    html, body { background: #fff !important; color: #000 !important; }
+    body > * { display: none !important; }
+    body > .hb-ps-sheet { display: block !important; box-sizing: border-box; width: 100%; padding: 14mm; background: #fff; color: #000; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    body > .hb-ps-sheet, body > .hb-ps-sheet * { visibility: visible !important; }
+    .hb-ps-sheet__code { margin: 0; font: 700 11px/1 monospace; letter-spacing: 0.1em; }
+    .hb-ps-sheet__title { margin: 8px 0 4px; font-size: 22px; }
+    .hb-ps-sheet__meta { margin: 0 0 14px; font-size: 12px; }
+    .hb-ps-sheet__table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .hb-ps-sheet__table th, .hb-ps-sheet__table td { text-align: start; vertical-align: top; padding: 6px 4px; border-bottom: 1px solid #999; }
+    .hb-ps-sheet__table td.num, .hb-ps-sheet__table th.num { text-align: end; }
+    .hb-ps-sheet__sign { margin: 28px 0 0; font-size: 12px; }
+  }
+</style>
+
+<script>
+  import { loadEstimates, type SavedEstimate } from '../../site/estimates';
+  import { KEY, buildPlan, daysBetween, isYmd, readState, statusOf, totals, ymd, type Milestone, type State, type Status, type StageId } from './logic';
+  import type { en } from './strings';
+
+  const root = document.querySelector<HTMLElement>('[data-ps]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const s = JSON.parse(root.dataset.copy ?? '{}') as typeof en;
+    const locale = root.dataset.locale ?? 'en-GB';
+    const q = <T extends HTMLElement>(n: string) => root.querySelector<T>(`[data-ps-${n}]`)!;
+    const pick = q<HTMLSelectElement>('pick');
+    const start = q<HTMLInputElement>('start');
+    const reset = q<HTMLButtonElement>('reset');
+    const form = q('form');
+    const none = q('none');
+    const broken = q('broken');
+    const sumBox = q('sum');
+    const bar = q('bar');
+    const path = q<HTMLOListElement>('path');
+    const status = q('status');
+    const printBtn = q<HTMLButtonElement>('print');
+    const sheet = document.querySelector<HTMLElement>('[data-ps-sheet]')!; // sits beside the page, outside its root
+    const sec = q('sec');
+    const money = (n: number) => `${Math.round(n).toLocaleString(locale)} ${s.summary.jod}`;
+    const shortDate = (d: string) => {
+      const [y, m, day] = d.split('-').map(Number);
+      return new Date(y, m - 1, day).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+    };
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text) e.textContent = text;
+      return e;
+    };
+    const fill = (t: string, vars: Record<string, string | number>) => Object.entries(vars).reduce((x, [k, v]) => x.replace(`{${k}}`, String(v)), t);
+
+    const fresh = (): State => ({ estimateId: '', start: ymd(new Date()), paid: [] });
+    const readStore = (): State | null => { try { return readState(localStorage.getItem(KEY)); } catch { return null; } };
+    const writeStore = (st: State) => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* storage blocked: the page still works for this view */ } };
+    let state: State = readStore() ?? fresh();
+    let last: { est: SavedEstimate; plan: Milestone[]; today: string } | null = null;
+
+    // Estimate weeks are only trusted when they are two real numbers; otherwise the schedule cannot be placed.
+    const usable = (e: SavedEstimate | undefined): e is SavedEstimate =>
+      !!e && Number.isFinite(e.estimate.total) && Array.isArray(e.estimate.weeks) && e.estimate.weeks.length === 2 && e.estimate.weeks.every(Number.isFinite);
+
+    const fillPicker = (list: SavedEstimate[]) => {
+      const keep = state.estimateId;
+      pick.replaceChildren(...list.map((e) => {
+        const o = el('option', '', fill(s.form.job, { type: s.types[e.type] ?? e.type, area: e.area, finish: s.finishes[e.finish] ?? e.finish }) + ` · ${money(e.estimate.total)}`);
+        o.value = e.id;
+        return o;
+      }));
+      if (list.some((e) => e.id === keep)) pick.value = keep;
+    };
+
+    const dueText = (m: Milestone, st: Status, today: string) => {
+      const d = daysBetween(today, m.due);
+      const when = st === 'overdue' ? fill(s.when.late, { n: -d }) : d === 0 ? s.when.today : fill(s.when.soon, { n: d });
+      return `${fill(s.due, { date: shortDate(m.due) })}${st === 'paid' ? '' : ` · ${when}`}`;
+    };
+
+    const render = () => {
+      const list = loadEstimates();
+      fillPicker(list);
+      none.hidden = list.length > 0;
+      form.hidden = list.length === 0;
+      if (!list.length) { sec.hidden = true; sumBox.hidden = true; last = null; return; }
+
+      if (!list.some((e) => e.id === state.estimateId)) { state = { ...state, estimateId: list[0].id, paid: [] }; writeStore(state); pick.value = state.estimateId; }
+      const est = list.find((e) => e.id === state.estimateId);
+      broken.hidden = usable(est);
+      start.value = state.start;
+      if (!usable(est)) { sec.hidden = true; sumBox.hidden = true; last = null; return; }
+
+      const today = ymd(new Date());
+      const plan = buildPlan(est.estimate.total, est.estimate.weeks, state.start);
+      last = { est, plan, today };
+      const t = totals(plan, state.paid, today);
+      const statuses = plan.map((m) => statusOf(m, state.paid.includes(m.id), today));
+
+      sumBox.hidden = false;
+      sec.hidden = false;
+      sumBox.querySelector('[data-ps-job]')!.textContent = fill(s.form.job, { type: s.types[est.type] ?? est.type, area: est.area, finish: s.finishes[est.finish] ?? est.finish });
+      q('total').textContent = money(Math.round(est.estimate.total));
+      q('paid').textContent = money(t.paid);
+      q('open').textContent = money(t.open);
+      const od = q('overdue');
+      od.textContent = money(t.overdue);
+      od.dataset.tone = t.overdue > 0 ? 'overdue' : '';
+
+      bar.replaceChildren(...plan.map((m, i) => {
+        const seg = el('span', 'hb-ps__seg', `${m.pct}%`);
+        seg.style.flex = `${m.pct} 0 0`;
+        seg.dataset.status = statuses[i];
+        return seg;
+      }));
+
+      path.replaceChildren(...plan.map((m, i) => {
+        const st = statuses[i];
+        const li = el('li', 'hb-ps__stop');
+        li.dataset.status = st;
+        const node = el('span', 'hb-ps__node');
+        node.setAttribute('aria-hidden', 'true');
+        const body = el('div', 'hb-ps__body');
+        const name = s.stages[m.id];
+        const btn = el('button', 'hb-btn hb-btn--line', state.paid.includes(m.id) ? s.undo : s.markPaid);
+        btn.type = 'button';
+        btn.dataset.stage = m.id;
+        btn.setAttribute('aria-label', state.paid.includes(m.id) ? fill(s.undoLabel, { name }) : fill(s.markLabel, { name }));
+        btn.setAttribute('aria-pressed', String(state.paid.includes(m.id)));
+        btn.addEventListener('click', () => toggle(m.id));
+        const amt = el('p', 'hb-ps__amt');
+        amt.append(`${m.amount.toLocaleString(locale)} `, el('small', '', s.summary.jod));
+        body.append(
+          el('p', 'hb-ps__pct', fill(s.pct, { p: m.pct })),
+          el('h3', 'hb-ps__name', name),
+          amt,
+          el('p', 'hb-ps__due', dueText(m, st, today)),
+          el('span', 'hb-ps__chip', s.status[st]),
+          btn,
+        );
+        li.append(node, body);
+        return li;
+      }));
+    };
+
+    const toggle = (id: StageId) => {
+      const on = state.paid.includes(id);
+      state = { ...state, paid: on ? state.paid.filter((p) => p !== id) : [...state.paid, id] };
+      writeStore(state);
+      render();
+      status.textContent = fill(on ? s.unpaidNow : s.paidNow, { name: s.stages[id] });
+      path.querySelector<HTMLButtonElement>(`[data-stage="${id}"]`)?.focus();
+    };
+
+    pick.addEventListener('change', () => {
+      state = { ...state, estimateId: pick.value, paid: [] };
+      writeStore(state);
+      status.textContent = '';
+      render();
+    });
+    start.addEventListener('change', () => {
+      if (!isYmd(start.value)) { start.value = state.start; return; }
+      state = { ...state, start: start.value };
+      writeStore(state);
+      status.textContent = '';
+      render();
+    });
+    reset.addEventListener('click', () => {
+      try { localStorage.removeItem(KEY); } catch { /* nothing saved to remove */ }
+      state = { ...fresh(), estimateId: state.estimateId };
+      status.textContent = '';
+      render();
+    });
+
+    // The printed sheet is moved to the top of the body for the print, then put back.
+    printBtn.addEventListener('click', () => {
+      if (!last) return;
+      const { est, plan, today } = last;
+      sheet.replaceChildren();
+      sheet.append(el('p', 'hb-ps-sheet__code', s.sheet.code));
+      sheet.append(el('h1', 'hb-ps-sheet__title', s.sheet.title));
+      sheet.append(el('p', 'hb-ps-sheet__meta', `${fill(s.form.job, { type: s.types[est.type] ?? est.type, area: est.area, finish: s.finishes[est.finish] ?? est.finish })} · ${fill(s.sheet.printed, { date: shortDate(today) })}`));
+      const table = el('table', 'hb-ps-sheet__table');
+      const head = el('tr');
+      [s.sheet.stage, s.sheet.due, s.sheet.amount, s.sheet.state].forEach((h, i) => head.append(el('th', i === 2 ? 'num' : '', h)));
+      table.append(el('thead'), el('tbody'));
+      table.querySelector('thead')!.append(head);
+      plan.forEach((m) => {
+        const row = el('tr');
+        const st = statusOf(m, state.paid.includes(m.id), today);
+        row.append(el('td', '', s.stages[m.id]), el('td', '', shortDate(m.due)), el('td', 'num', m.amount.toLocaleString(locale)), el('td', '', s.status[st]));
+        table.querySelector('tbody')!.append(row);
+      });
+      const foot = el('tr');
+      foot.append(el('th', '', s.sheet.sum), el('th', ''), el('th', 'num', Math.round(est.estimate.total).toLocaleString(locale)), el('th', ''));
+      table.querySelector('tbody')!.append(foot);
+      sheet.append(table, el('p', 'hb-ps-sheet__sign', s.sheet.sign));
+      document.body.append(sheet);
+      const back = () => {
+        root.after(sheet);
+        window.removeEventListener('afterprint', back);
+      };
+      window.addEventListener('afterprint', back, { once: true });
+      window.print();
+    });
+
+    // Read again each time the page is opened, as the quote page may save an estimate meanwhile.
+    window.addEventListener('hashchange', () => {
+      if (!location.hash.startsWith('#/payments')) return;
+      state = readStore() ?? state;
+      status.textContent = '';
+      render();
+    });
+    render();
+  }
+</script>
