@@ -42,6 +42,7 @@ export const meta: DemoMeta = {
       'Installable app that opens without a connection',
       'Privacy centre: see, export, restore or delete everything saved on the device',
       'Payment schedule: a saved estimate in four milestone payments, marked paid, with due and overdue dates',
+      'Warranty tracker: each handed-over item with its cover, a countdown and a draft fix request to copy',
     ],
     ar: [
       'حاسبة تسعير فورية بنطاق سعر مباشر بالدينار',
@@ -67,12 +68,13 @@ export const meta: DemoMeta = {
       'تطبيق قابل للتثبيت يفتح دون إنترنت',
       'مركز الخصوصية: عرض كل ما حُفظ على الجهاز أو تصديره أو استعادته أو حذفه',
       'جدول الدفعات: تقدير محفوظ في أربع دفعات على مراحل الشغل، مع تعليم المدفوع والمواعيد والمتأخر',
+      'متابعة الضمان: كل بند سُلّم مع مدة تغطيته والعدّاد ومسودة طلب إصلاح تُنسخ',
     ],
   },
-  views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'payments', 'glossary', 'snags', 'style', 'comfort', 'offline', 'privacy'],
+  views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'payments', 'glossary', 'snags', 'warranty', 'style', 'comfort', 'offline', 'privacy'],
   pages: {
-    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board', 'Timeline', 'Calculator', 'Room planner', 'Permit guide', 'Budget splitter', 'Payment schedule', 'Building words', 'Snag list', 'Style quiz', 'Comfort settings', 'Offline app', 'Privacy centre'],
-    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد', 'الجدول الزمني', 'الحاسبة', 'مخطط الغرفة', 'دليل التصاريح', 'موزّع الميزانية', 'جدول الدفعات', 'مفردات البناء', 'قائمة الملاحظات', 'اختبار الأسلوب', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية'],
+    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board', 'Timeline', 'Calculator', 'Room planner', 'Permit guide', 'Budget splitter', 'Payment schedule', 'Building words', 'Snag list', 'Warranty', 'Style quiz', 'Comfort settings', 'Offline app', 'Privacy centre'],
+    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد', 'الجدول الزمني', 'الحاسبة', 'مخطط الغرفة', 'دليل التصاريح', 'موزّع الميزانية', 'جدول الدفعات', 'مفردات البناء', 'قائمة الملاحظات', 'الضمان', 'اختبار الأسلوب', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية'],
   },
   palette: [
     { name: { en: 'Site ink', ar: 'حبر الموقع' }, hex: '#13233a' },
