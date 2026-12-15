@@ -27,6 +27,7 @@ export const meta: DemoMeta = {
       'Full Arabic RTL version',
       'Saved estimates with load, print and remove',
       'Site photo attachments with previews',
+      'Material mood board, saved on this device',
     ],
     ar: [
       'حاسبة تسعير فورية بنطاق سعر مباشر بالدينار',
@@ -37,12 +38,13 @@ export const meta: DemoMeta = {
       'نسخة عربية كاملة من اليمين لليسار',
       'تقديرات محفوظة مع تحميل وطباعة وحذف',
       'مرفقات صور للموقع مع معاينة',
+      'لوحة مواد تُحفظ على هذا الجهاز',
     ],
   },
-  views: ['', 'projects', 'services', 'quote'],
+  views: ['', 'projects', 'services', 'quote', 'materials'],
   pages: {
-    en: ['Home', 'Projects', 'Services', 'Get a quote'],
-    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر'],
+    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board'],
+    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد'],
   },
   palette: [
     { name: { en: 'Site ink', ar: 'حبر الموقع' }, hex: '#13233a' },

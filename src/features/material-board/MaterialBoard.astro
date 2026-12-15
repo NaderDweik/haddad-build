@@ -1,0 +1,208 @@
+---
+// Material mood board: four choices, one shared board, saved on this device.
+import { categories, defaultBoard, materials, swatch, type Category } from './logic';
+import { en, ar } from './strings';
+
+interface Props { lang: 'en' | 'ar' }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+type Opt = { name: string; text: string };
+const opt = (c: Category, id: string) => (s.options as Record<Category, Record<string, Opt>>)[c][id];
+const tiles: Category[] = ['wall', 'counter', 'metal', 'floor'];
+---
+
+<header class="hb-pagehead">
+  <div class="hb-wrap">
+    <p class="hb-label" data-rise style="--i:0">{s.label}</p>
+    <h1 class="hb-h1" id="hb-h-mat" tabindex="-1" data-rise style="--i:1">{s.title}</h1>
+    <p class="hb-pagehead__intro" data-rise style="--i:2">{s.intro}</p>
+  </div>
+</header>
+
+<div class="hb-wrap hb-mb" data-mb data-lang={lang} data-rise style="--i:3">
+  <div class="hb-mb__grid">
+    <form class="hb-mb__form" data-mb-form>
+      {categories.map((c) => (
+        <fieldset class="hb-mb__cat">
+          <legend class="hb-mb__legend">
+            <span class="hb-mb__cn">{s.cats[c].name}</span>
+            <span class="hb-mb__ch">{s.cats[c].hint}</span>
+          </legend>
+          <div class="hb-opts hb-opts--4">
+            {materials[c].map((m) => (
+              <label class="hb-opt">
+                <input
+                  type="radio"
+                  name={c}
+                  value={m.id}
+                  checked={defaultBoard[c] === m.id}
+                  data-name={opt(c, m.id).name}
+                />
+                <span class="hb-opt__box">
+                  <span class="hb-mb__sw" style={`--sw:${m.hex}`} aria-hidden="true"></span>
+                  <span class="hb-opt__name">{opt(c, m.id).name}</span>
+                  <span class="hb-opt__text">{opt(c, m.id).text}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+    </form>
+
+    <aside class="hb-mb__board" aria-labelledby="hb-mb-board-h">
+      <h2 class="hb-mb__bh" id="hb-mb-board-h">{s.board.title}</h2>
+      <div class="hb-mb__scene">
+        {tiles.map((c) => (
+          <div class={`hb-mb__tile hb-mb__tile--${c}`} style={`--sw:${swatch(c, defaultBoard[c])}`} data-mb-tile={c}>
+            <span class="hb-mb__cap" data-mb-cap>{opt(c, defaultBoard[c]).name}</span>
+          </div>
+        ))}
+      </div>
+      <p class="hb-mb__note">{s.board.note}</p>
+      <p class="hb-mb__status" role="status" data-mb-status></p>
+      <div class="hb-actions hb-mb__acts">
+        <button type="button" class="hb-btn hb-btn--ink" data-mb-save>
+          <span>{s.board.save}</span>
+        </button>
+        <button type="button" class="hb-btn hb-btn--line" data-mb-clear hidden>
+          <span>{s.board.clear}</span>
+        </button>
+      </div>
+      <p class="hb-mb__demo">{s.demo}</p>
+    </aside>
+  </div>
+</div>
+
+<script>
+  import { categories, defaultBoard, isSameBoard, parseBoard, storageKey, swatch, type Board } from './logic';
+  import { en, ar } from './strings';
+
+  const root = document.querySelector<HTMLElement>('[data-mb]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const s = root.dataset.lang === 'ar' ? ar : en;
+    const form = root.querySelector<HTMLFormElement>('[data-mb-form]')!;
+    const status = root.querySelector<HTMLElement>('[data-mb-status]')!;
+    const saveBtn = root.querySelector<HTMLButtonElement>('[data-mb-save]')!;
+    const clearBtn = root.querySelector<HTMLButtonElement>('[data-mb-clear]')!;
+
+    const read = (): Board => {
+      const b = { ...defaultBoard };
+      for (const c of categories) {
+        const v = form.querySelector<HTMLInputElement>(`input[name="${c}"]:checked`)?.value;
+        if (v) b[c] = v;
+      }
+      return b;
+    };
+    const apply = (b: Board) => {
+      for (const c of categories) {
+        const input = form.querySelector<HTMLInputElement>(`input[name="${c}"][value="${b[c]}"]`);
+        if (input) input.checked = true;
+      }
+    };
+    const render = (b: Board) => {
+      for (const c of categories) {
+        const tile = root.querySelector<HTMLElement>(`[data-mb-tile="${c}"]`);
+        const input = form.querySelector<HTMLInputElement>(`input[name="${c}"]:checked`);
+        if (!tile || !input) continue;
+        tile.style.setProperty('--sw', swatch(c, b[c]) ?? '#e6e5e1');
+        const cap = tile.querySelector<HTMLElement>('[data-mb-cap]');
+        if (cap) cap.textContent = input.dataset.name ?? '';
+      }
+    };
+
+    // what is stored on this device (null when nothing is saved)
+    let saved: Board | null = null;
+    const storage = () => {
+      try {
+        return window.localStorage;
+      } catch {
+        return null; // blocked storage: the board still works for this visit
+      }
+    };
+    try {
+      saved = parseBoard(storage()?.getItem(storageKey) ?? null);
+    } catch {
+      saved = null;
+    }
+    if (saved) {
+      apply(saved);
+      status.textContent = s.board.restored;
+      clearBtn.hidden = false;
+    }
+    render(read());
+
+    form.addEventListener('change', () => {
+      const b = read();
+      render(b);
+      status.textContent = saved && isSameBoard(b, saved) ? s.board.saved : s.board.unsaved;
+    });
+
+    saveBtn.addEventListener('click', () => {
+      const b = read();
+      try {
+        const store = storage();
+        if (!store) throw new Error('no storage');
+        store.setItem(storageKey, JSON.stringify(b));
+        saved = b;
+        status.textContent = s.board.saved;
+        clearBtn.hidden = false;
+      } catch {
+        status.textContent = s.board.failed;
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      try {
+        storage()?.removeItem(storageKey);
+      } catch {
+        /* nothing else to do: the saved copy stays until storage works */
+      }
+      saved = null;
+      clearBtn.hidden = true;
+      status.textContent = s.board.cleared;
+    });
+  }
+</script>
+
+<style>
+  .hb-mb { padding-block: clamp(8px, 2vw, 16px) clamp(48px, 7vw, 88px); }
+  .hb-mb__grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 48px); align-items: start; }
+  @media (max-width: 900px) { .hb-mb__grid { grid-template-columns: minmax(0, 1fr); } }
+  .hb-mb__form { min-width: 0; }
+  .hb-mb__cat { border: 0; padding: 0; margin: 0 0 36px; min-width: 0; }
+  .hb-mb__legend { padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+  .hb-mb__cn { font-weight: 700; font-size: 1.25rem; }
+  .hb-mb__ch { font: 500 12px/1.3 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .hb:lang(ar) .hb-mb__ch { letter-spacing: 0; text-transform: none; }
+  .hb-mb__cat :global(.hb-opts) { margin-top: 12px; }
+  .hb-mb__sw {
+    display: block; height: 56px; background: var(--sw); border: 1px solid var(--line-2); margin-bottom: 8px;
+  }
+
+  .hb-mb__board {
+    min-width: 0; background: var(--white); border: 1.5px solid var(--ink); padding: clamp(16px, 2.5vw, 24px);
+    box-shadow: 8px 8px 0 var(--yellow);
+  }
+  .hb-mb__bh { font-size: 1.3rem; font-weight: 700; margin-bottom: 14px; }
+  .hb-mb__scene {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 180px 118px 96px;
+    grid-template-areas: 'wall wall' 'counter metal' 'floor floor'; gap: 6px; background: var(--ink); padding: 6px;
+  }
+  .hb-mb__tile { position: relative; background: var(--sw); min-width: 0; min-height: 0; }
+  .hb-mb__tile--wall { grid-area: wall; }
+  .hb-mb__tile--counter { grid-area: counter; }
+  .hb-mb__tile--metal { grid-area: metal; }
+  .hb-mb__tile--floor { grid-area: floor; }
+  .hb-mb__cap {
+    position: absolute; inset-inline-start: 8px; bottom: 8px; max-width: calc(100% - 16px);
+    background: var(--white); color: var(--ink); font: 500 12px/1.3 var(--f-mono); padding: 4px 8px; border: 1px solid var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .hb-mb__note, .hb-mb__demo { color: var(--muted); font-size: 0.92rem; line-height: 1.5; margin-top: 12px; }
+  .hb-mb__status { min-height: 1.5em; margin-top: 14px; font: 500 13px/1.4 var(--f-mono); color: var(--blue); }
+  .hb-mb__acts { margin-top: 12px; }
+  .hb-mb__acts .hb-btn { flex: 1 1 200px; }
+</style>
