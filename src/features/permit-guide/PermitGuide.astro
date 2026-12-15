@@ -1,0 +1,196 @@
+---
+// Permit and paperwork checklist. The steps per kind of work are in logic.ts, the wording in strings.ts.
+import { plan, workTypes } from './logic';
+import { en, ar } from './strings';
+
+interface Props { lang: 'en' | 'ar' }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+
+<header class="hb-pagehead">
+  <div class="hb-wrap">
+    <p class="hb-label" data-rise style="--i:0">{s.label}</p>
+    <h1 class="hb-h1" id="hb-h-permit" tabindex="-1" data-rise style="--i:1">{s.title}</h1>
+    <p class="hb-pagehead__intro" data-rise style="--i:2">{s.intro}</p>
+  </div>
+</header>
+
+<div class="hb-wrap hb-pm" data-pm data-lang={lang} data-rise style="--i:3">
+  <fieldset class="hb-pm__kinds">
+    <legend class="hb-pm__legend">{s.kind.legend}</legend>
+    <div class="hb-pm__radios">
+      {workTypes.map((t, i) => (
+        <label class="hb-pm__radio">
+          <input type="radio" name="hb-pm-kind" value={t} checked={i === 0} data-pm-kind />
+          <span>{s.kind[t]}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <div class="hb-pm__caution">
+    <p class="hb-pm__ch">{s.caution.label}</p>
+    {workTypes.map((t) => (
+      <p data-pm-caution={t} hidden={t !== 'finishes'}>{s.caution[t]}</p>
+    ))}
+  </div>
+
+  <section class="hb-pm__track" aria-labelledby="hb-pm-steps">
+    <div class="hb-pm__head">
+      <h2 class="hb-pm__h" id="hb-pm-steps">{s.steps.label}</h2>
+      <p class="hb-pm__count" data-pm-count aria-live="polite"></p>
+    </div>
+    <div class="hb-pm__bar" role="progressbar" aria-labelledby="hb-pm-steps" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-pm-bar>
+      <span data-pm-fill></span>
+    </div>
+
+    {workTypes.map((t) => (
+      <ol class="hb-pm__steps" data-pm-list={t} hidden={t !== 'finishes'}>
+        {plan[t].map((id, i) => (
+          <li class="hb-pm__step">
+            <label class="hb-pm__row">
+              <input type="checkbox" class="hb-pm__check" data-pm-step={`${t}:${id}`} />
+              <span class="hb-pm__txt">
+                <strong class="hb-pm__title"><span class="hb-pm__no" dir="ltr">{i + 1}.</span> {s.steps[id][0]}</strong>
+                <span class="hb-pm__text">{s.steps[id][1]}</span>
+              </span>
+            </label>
+          </li>
+        ))}
+      </ol>
+    ))}
+
+    <div class="hb-pm__actions">
+      <button type="button" class="hb-btn hb-btn--line" data-pm-clear>{s.progress.clear}</button>
+      <p class="hb-pm__status" data-pm-status aria-live="polite"></p>
+    </div>
+    <p class="hb-pm__saved">{s.progress.saved}</p>
+  </section>
+
+  <p class="hb-pm__note">{s.note}</p>
+  <a class="hb-textlink" href="#/quote">
+    {s.quote}
+    <svg class="hb-arrow" width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+  </a>
+</div>
+
+<style is:global>
+  .hb-pm { padding-block: clamp(8px, 2vw, 16px) clamp(48px, 7vw, 88px); display: grid; gap: 32px; max-width: 920px; }
+  .hb-pm__kinds { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 14px; }
+  .hb-pm__legend { font-weight: 700; font-size: 1.3rem; padding: 0; margin-bottom: 4px; }
+  .hb-pm__radios { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hb-pm__radio {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 16px; cursor: pointer;
+    border: 1.5px solid var(--ink); background: var(--white); color: var(--ink); font-weight: 600; font-size: 14.5px;
+  }
+  .hb-pm__radio input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
+  .hb-pm__radio:has(input:checked) { background: var(--yellow-soft); }
+  .hb-pm__radio:focus-within, .hb-pm__row:focus-within { outline: 3px solid var(--yellow); outline-offset: 3px; box-shadow: 0 0 0 6px var(--ink); }
+  .hb-pm__caution { border-inline-start: 4px solid var(--yellow); background: var(--yellow-soft); color: var(--ink); padding: 16px 20px; display: grid; gap: 6px; }
+  .hb-pm__caution p { margin: 0; line-height: 1.6; }
+  .hb-pm__ch { font: 600 12px/1.3 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+  .hb-pm__track { display: grid; gap: 16px; min-width: 0; }
+  .hb-pm__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; }
+  .hb-pm__h { font-weight: 700; font-size: 1.3rem; margin: 0; }
+  .hb-pm__count { font: 500 13px/1.4 var(--f-mono); color: var(--ink); margin: 0; }
+  .hb-pm__bar { height: 14px; border: 1.5px solid var(--ink); background: var(--white); }
+  .hb-pm__bar > span { display: block; height: 100%; width: 0; background: var(--yellow); transition: width 0.3s var(--ease); }
+  .hb-pm__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .hb-pm__row {
+    display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 14px; align-items: start; min-height: 44px;
+    padding: 14px 16px; cursor: pointer; background: var(--white); border: 1.5px solid var(--ink);
+  }
+  .hb-pm__row:has(input:checked) { background: var(--yellow-soft); }
+  .hb-pm__check { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--ink); }
+  .hb-pm__txt { display: grid; gap: 4px; min-width: 0; }
+  .hb-pm__no { font-family: var(--f-mono); margin-inline-end: 4px; }
+  .hb-pm__text { color: var(--muted); font-size: 0.95rem; line-height: 1.55; }
+  .hb-pm__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+  .hb-pm__status { font: 500 13px/1.4 var(--f-mono); color: var(--ink); margin: 0; }
+  .hb-pm__saved { font: 400 12px/1.4 var(--f-mono); color: var(--muted); margin: 0; }
+  .hb-pm__note { color: var(--muted); font-size: 0.92rem; line-height: 1.6; max-width: 64ch; margin: 0; }
+  @media (prefers-reduced-motion: reduce) { .hb-pm__bar > span { transition: none; } }
+</style>
+
+<script>
+  import { clearType, doneCount, parseProgress, percent, plan, setChecked, storageKey, type Progress, type StepId, type WorkType } from './logic';
+  import { en, ar } from './strings';
+
+  const root = document.querySelector<HTMLElement>('[data-pm]');
+  if (root) {
+    const s = root.dataset.lang === 'ar' ? ar : en;
+    const bar = root.querySelector<HTMLElement>('[data-pm-bar]')!;
+    const fill = root.querySelector<HTMLElement>('[data-pm-fill]')!;
+    const count = root.querySelector<HTMLElement>('[data-pm-count]')!;
+    const status = root.querySelector<HTMLElement>('[data-pm-status]')!;
+
+    const store = (): Storage | null => {
+      try {
+        return window.localStorage;
+      } catch {
+        return null; // blocked storage: the checklist still works for this visit
+      }
+    };
+    let progress: Progress = {};
+    try {
+      progress = parseProgress(store()?.getItem(storageKey) ?? null);
+    } catch {
+      progress = {};
+    }
+    const save = () => {
+      try {
+        store()?.setItem(storageKey, JSON.stringify(progress));
+      } catch {
+        /* storage full or blocked: the ticks last until the page closes */
+      }
+    };
+
+    let kind: WorkType = 'finishes';
+    const countText = (n: number, total: number) => s.progress.count.replace('{n}', String(n)).replace('{total}', String(total));
+
+    function render() {
+      root!.querySelectorAll<HTMLInputElement>('[data-pm-step]').forEach((cb) => {
+        const [t, id] = cb.dataset.pmStep!.split(':');
+        cb.checked = (progress[t as WorkType] ?? []).includes(id as StepId);
+      });
+      root!.querySelectorAll<HTMLElement>('[data-pm-list]').forEach((el) => (el.hidden = el.dataset.pmList !== kind));
+      root!.querySelectorAll<HTMLElement>('[data-pm-caution]').forEach((el) => (el.hidden = el.dataset.pmCaution !== kind));
+      const n = doneCount(progress, kind);
+      const total = plan[kind].length;
+      const p = percent(progress, kind);
+      count.textContent = n === total ? `${countText(n, total)} ${s.progress.all}` : countText(n, total);
+      fill.style.width = `${p}%`;
+      bar.setAttribute('aria-valuenow', String(p));
+      bar.setAttribute('aria-valuetext', countText(n, total));
+    }
+
+    root.querySelectorAll<HTMLInputElement>('[data-pm-kind]').forEach((r) => {
+      r.addEventListener('change', () => {
+        if (!r.checked) return;
+        kind = r.value as WorkType;
+        status.textContent = '';
+        render();
+      });
+    });
+
+    root.querySelectorAll<HTMLInputElement>('[data-pm-step]').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        const [t, id] = cb.dataset.pmStep!.split(':');
+        progress = setChecked(progress, t as WorkType, id as StepId, cb.checked);
+        save();
+        status.textContent = '';
+        render();
+      });
+    });
+
+    root.querySelector<HTMLButtonElement>('[data-pm-clear]')!.addEventListener('click', () => {
+      progress = clearType(progress, kind);
+      save();
+      render();
+      status.textContent = s.progress.cleared;
+    });
+
+    render();
+  }
+</script>
