@@ -1,0 +1,406 @@
+---
+// Room planner: furniture on a 25 cm grid. The rules live in logic.ts, the wording in strings.ts.
+import { kinds } from './logic';
+import { en, ar } from './strings';
+
+interface Props { lang: 'en' | 'ar' }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+
+<header class="hb-pagehead">
+  <div class="hb-wrap">
+    <p class="hb-label" data-rise style="--i:0">{s.label}</p>
+    <h1 class="hb-h1" id="hb-h-rp" tabindex="-1" data-rise style="--i:1">{s.title}</h1>
+    <p class="hb-pagehead__intro" data-rise style="--i:2">{s.intro}</p>
+  </div>
+</header>
+
+<div class="hb-wrap hb-rp" data-rp data-lang={lang} data-rise style="--i:3">
+  <div class="hb-rp__grid">
+    <div class="hb-rp__side">
+      <form class="hb-rp__set" data-rp-room novalidate>
+        <h2 class="hb-rp__h">{s.room.title}</h2>
+        <div class="hb-rp__row">
+          <div class="hb-rp__f">
+            <label class="hb-rp__lbl" for="hb-rp-w">{s.room.width}</label>
+            <input class="hb-rp__input" id="hb-rp-w" type="text" inputmode="decimal" autocomplete="off" value="4" data-rp-w aria-describedby="hb-rp-hint hb-rp-fix" />
+          </div>
+          <div class="hb-rp__f">
+            <label class="hb-rp__lbl" for="hb-rp-l">{s.room.length}</label>
+            <input class="hb-rp__input" id="hb-rp-l" type="text" inputmode="decimal" autocomplete="off" value="3" data-rp-l aria-describedby="hb-rp-hint hb-rp-fix" />
+          </div>
+        </div>
+        <p class="hb-rp__hint" id="hb-rp-hint">{s.room.hint}</p>
+        <p class="hb-rp__fix" id="hb-rp-fix" data-rp-fix aria-live="polite"></p>
+        <div><button type="submit" class="hb-btn hb-btn--line">{s.room.draw}</button></div>
+      </form>
+
+      <div class="hb-rp__set">
+        <h2 class="hb-rp__h">{s.add.title}</h2>
+        <div class="hb-rp__chips">
+          {kinds.map((k) => (
+            <button type="button" class="hb-chip hb-rp__add" data-rp-add={k}>{s.names[k]}</button>
+          ))}
+        </div>
+      </div>
+
+      <div class="hb-rp__set">
+        <h2 class="hb-rp__h">{s.list.title}</h2>
+        <ul class="hb-rp__list" data-rp-list></ul>
+      </div>
+    </div>
+
+    <div class="hb-rp__main">
+      <div class="hb-rp__plan" data-rp-plan tabindex="0" role="group" aria-label={s.plan.region} aria-describedby="hb-rp-empty"></div>
+      <p class="hb-rp__empty" id="hb-rp-empty" data-rp-empty>{s.plan.empty}</p>
+      <p class="hb-rp__status" data-rp-status aria-live="polite"></p>
+
+      <section class="hb-rp__set" aria-labelledby="hb-rp-sel">
+        <h2 class="hb-rp__h" id="hb-rp-sel">{s.selected.title}</h2>
+        <p class="hb-rp__hint" data-rp-none>{s.selected.none}</p>
+        <div class="hb-rp__pad" data-rp-pad hidden>
+          <div class="hb-rp__dirs" dir="ltr">
+            <button type="button" class="hb-rp__btn hb-rp__btn--up" data-rp-move="0,-1" aria-label={s.selected.up}>↑</button>
+            <button type="button" class="hb-rp__btn hb-rp__btn--left" data-rp-move="-1,0" aria-label={s.selected.left}>←</button>
+            <button type="button" class="hb-rp__btn hb-rp__btn--right" data-rp-move="1,0" aria-label={s.selected.right}>→</button>
+            <button type="button" class="hb-rp__btn hb-rp__btn--down" data-rp-move="0,1" aria-label={s.selected.down}>↓</button>
+          </div>
+          <div class="hb-rp__chips">
+            <button type="button" class="hb-chip" data-rp-turn>{s.selected.turn}</button>
+            <button type="button" class="hb-chip" data-rp-remove>{s.selected.remove}</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="hb-rp__result" data-rp-result></div>
+      <p class="hb-rp__note">{s.note}</p>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .hb-rp { padding-block: clamp(8px, 2vw, 16px) clamp(48px, 7vw, 88px); }
+  .hb-rp__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: clamp(28px, 4vw, 48px); align-items: start; }
+  @media (max-width: 860px) { .hb-rp__grid { grid-template-columns: minmax(0, 1fr); } }
+  .hb-rp__side, .hb-rp__main { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-content: start; }
+  .hb-rp__set { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; margin: 0; padding: 0; border: 0; min-width: 0; }
+  .hb-rp__h { font-weight: 700; font-size: 1.3rem; margin: 0; }
+  .hb-rp__lbl { font: 500 12px/1.3 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .hb-rp__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .hb-rp__f { display: grid; gap: 6px; min-width: 0; }
+  .hb-rp__input {
+    width: 100%; min-height: 44px; padding: 10px 12px; font: 500 16px/1.2 var(--f-mono); color: var(--ink);
+    background: var(--white); border: 1.5px solid var(--ink); border-radius: 0;
+  }
+  .hb-rp__input[aria-invalid='true'] { border-color: #8a1c1c; box-shadow: inset 0 0 0 1px #8a1c1c; }
+  .hb-rp__input:focus-visible, .hb-rp__plan:focus-visible, .hb-rp__btn:focus-visible, .hb-rp__pick:focus-visible, .hb-rp .hb-chip:focus-visible, .hb-rp .hb-btn:focus-visible {
+    outline: 3px solid var(--yellow); outline-offset: 3px; box-shadow: 0 0 0 6px var(--ink);
+  }
+  .hb-rp__hint { color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+  .hb-rp__fix { min-height: 1.4em; font: 500 13px/1.4 var(--f-mono); color: #8a1c1c; }
+  .hb-rp__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .hb-rp__pick {
+    width: 100%; min-height: 44px; padding: 10px 14px; text-align: start; background: var(--white); color: var(--ink);
+    border: 1.5px solid var(--ink); cursor: pointer; font: 500 14px/1.4 var(--f-sans);
+  }
+  .hb-rp__pick[aria-pressed='true'] { background: var(--yellow-soft); font-weight: 700; }
+  .hb-rp__plan {
+    position: relative; --cols: 16; --rows: 12; width: min(100%, calc(60vh * var(--cols) / var(--rows)));
+    aspect-ratio: var(--cols) / var(--rows); background-color: var(--white); border: 2px solid var(--ink);
+    background-image:
+      linear-gradient(to right, rgba(var(--grid), 0.2) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(var(--grid), 0.2) 1px, transparent 1px);
+    background-size: calc(100% / var(--cols)) calc(100% / var(--rows));
+  }
+  .hb-rp__item {
+    position: absolute; box-sizing: border-box; left: calc(var(--x) / var(--cols) * 100%); top: calc(var(--y) / var(--rows) * 100%);
+    width: calc(var(--w) / var(--cols) * 100%); height: calc(var(--h) / var(--rows) * 100%);
+    display: grid; place-items: center; padding: 2px; overflow: hidden; text-align: center; user-select: none; touch-action: none;
+    border: 1.5px solid var(--ink); background: var(--concrete); color: var(--ink); cursor: grab;
+    font: 600 clamp(9px, 1.3vw, 12px)/1.1 var(--f-mono);
+  }
+  .hb-rp__item.is-selected { background: var(--yellow-soft); box-shadow: 0 0 0 3px var(--yellow); }
+  .hb-rp__item:active { cursor: grabbing; }
+  .hb-rp__empty { color: var(--muted); }
+  .hb-rp__empty[hidden] { display: none; }
+  .hb-rp__status { min-height: 1.5em; font: 500 13px/1.4 var(--f-mono); color: var(--ink); }
+  .hb-rp__pad { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; justify-items: start; }
+  .hb-rp__dirs { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); gap: 6px; }
+  .hb-rp__btn {
+    min-width: 44px; min-height: 44px; display: grid; place-items: center; padding: 0; cursor: pointer;
+    background: var(--white); color: var(--ink); border: 1.5px solid var(--ink); font: 600 18px/1 var(--f-mono);
+  }
+  .hb-rp__btn--up { grid-area: 1 / 2; }
+  .hb-rp__btn--left { grid-area: 2 / 1; }
+  .hb-rp__btn--right { grid-area: 2 / 3; }
+  .hb-rp__btn--down { grid-area: 3 / 2; }
+  .hb-rp__result { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; color: var(--text-2); font-size: 0.95rem; }
+  .hb-rp__result p { margin: 0; }
+  .hb-rp__note { color: var(--muted); font-size: 0.9rem; line-height: 1.5; max-width: 62ch; }
+  .hb-rp__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hb-rp-link { margin-top: 28px; }
+</style>
+
+<script>
+  import { add, fill, fitAfterResize, footprint, metres, moveTo, remove, roomArea, roomOf, snapSide, sizes, turn, usedArea, type Item, type Kind, type Problem, type Room } from './logic';
+  import { en, ar } from './strings';
+
+  const root = document.querySelector<HTMLElement>('[data-rp]');
+  if (root) {
+    const s = root.dataset.lang === 'ar' ? ar : en;
+    const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const planEl = q<HTMLElement>('[data-rp-plan]');
+    const listEl = q<HTMLUListElement>('[data-rp-list]');
+    const statusEl = q<HTMLElement>('[data-rp-status]');
+    const fixEl = q<HTMLElement>('[data-rp-fix]');
+    const wIn = q<HTMLInputElement>('[data-rp-w]');
+    const lIn = q<HTMLInputElement>('[data-rp-l]');
+    const roomForm = q<HTMLFormElement>('[data-rp-room]');
+    const padEl = q<HTMLElement>('[data-rp-pad]');
+    const noneEl = q<HTMLElement>('[data-rp-none]');
+    const emptyEl = q<HTMLElement>('[data-rp-empty]');
+    const resultEl = q<HTMLElement>('[data-rp-result]');
+
+    let room: Room = roomOf(400, 300);
+    let items: Item[] = [];
+    let selected: string | null = null;
+    let seq = 0;
+    let drag: { id: string; sx: number; sy: number; ox: number; oy: number; moved: boolean; problem: Problem | null } | null = null;
+
+    const say = (text: string) => {
+      statusEl.textContent = text;
+    };
+    const nameOf = (k: Kind) => s.names[k];
+    const itemById = (id: string | null) => items.find((i) => i.id === id) ?? null;
+    const labelOf = (it: Item) => {
+      const same = items.filter((i) => i.kind === it.kind);
+      const n = same.indexOf(it) + 1;
+      return same.length > 1 ? `${nameOf(it.kind)} ${n}` : nameOf(it.kind);
+    };
+    const dimsOf = (it: Item) => {
+      const z = sizes[it.kind];
+      return { w: ((it.turned ? z.h : z.w) / 100).toFixed(2), h: ((it.turned ? z.w : z.h) / 100).toFixed(2) };
+    };
+    const problemText = (it: Item, p: Problem) => fill(p === 'outside' ? s.messages.outside : s.messages.overlap, { name: labelOf(it) });
+
+    function drawPlan() {
+      planEl.style.setProperty('--cols', String(room.w));
+      planEl.style.setProperty('--rows', String(room.h));
+      planEl.replaceChildren(
+        ...items.map((it) => {
+          const f = footprint(it);
+          const b = document.createElement('div');
+          b.className = 'hb-rp__item' + (it.id === selected ? ' is-selected' : '');
+          b.dataset.id = it.id;
+          b.setAttribute('aria-hidden', 'true');
+          b.style.setProperty('--x', String(it.x));
+          b.style.setProperty('--y', String(it.y));
+          b.style.setProperty('--w', String(f.w));
+          b.style.setProperty('--h', String(f.h));
+          b.textContent = nameOf(it.kind);
+          return b;
+        }),
+      );
+    }
+
+    function drawList() {
+      const focusId = listEl.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.id : undefined;
+      listEl.replaceChildren(
+        ...items.map((it) => {
+          const li = document.createElement('li');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'hb-rp__pick';
+          btn.dataset.id = it.id;
+          btn.setAttribute('aria-pressed', String(it.id === selected));
+          const d = dimsOf(it);
+          btn.textContent = fill(s.plan.item, { name: labelOf(it), w: d.w, h: d.h, x: metres(it.x), y: metres(it.y) });
+          li.append(btn);
+          return li;
+        }),
+      );
+      if (focusId) listEl.querySelector<HTMLElement>(`[data-id="${focusId}"]`)?.focus();
+    }
+
+    function draw() {
+      drawPlan();
+      drawList();
+      padEl.hidden = !itemById(selected);
+      noneEl.hidden = !!itemById(selected);
+      emptyEl.hidden = items.length > 0;
+      const floor = roomArea(room);
+      const used = usedArea(items);
+      const p1 = document.createElement('p');
+      const p2 = document.createElement('p');
+      p1.textContent = fill(s.result.floor, { v: floor.toFixed(2) });
+      p2.textContent = fill(s.result.used, { v: used.toFixed(2), p: Math.round((used / floor) * 100) });
+      resultEl.replaceChildren(p1, p2);
+    }
+
+    // Moves the piece to a square if the rules allow it; otherwise it stays and the reason is said.
+    function moveSelected(x: number, y: number): boolean {
+      const it = itemById(selected);
+      if (!it) return false;
+      const r = moveTo(room, items, it.id, x, y);
+      if (r.problem) {
+        say(problemText(it, r.problem));
+        return false;
+      }
+      items = r.items;
+      const now = itemById(it.id)!;
+      say(fill(s.messages.moved, { name: labelOf(now), x: metres(now.x), y: metres(now.y) }));
+      return true;
+    }
+
+    function nudge(dx: number, dy: number) {
+      const it = itemById(selected);
+      if (!it) return say(s.selected.none);
+      moveSelected(it.x + dx, it.y + dy);
+      draw();
+    }
+
+    function select(id: string | null) {
+      selected = id;
+      draw();
+    }
+
+    // Keyboard: arrows move one square (Shift moves four), R turns, Delete removes.
+    planEl.addEventListener('keydown', (e) => {
+      const step = e.shiftKey ? 4 : 1;
+      const keys: Record<string, [number, number]> = {
+        ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step],
+      };
+      if (keys[e.key]) {
+        e.preventDefault();
+        nudge(...keys[e.key]);
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        turnSelected();
+      } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
+        removeSelected();
+      }
+    });
+
+    // Pointer: press a piece, drag it; a square that is not allowed keeps the piece where it was.
+    planEl.addEventListener('pointerdown', (e) => {
+      const el = (e.target as HTMLElement).closest<HTMLElement>('[data-id]');
+      const it = el ? itemById(el.dataset.id ?? null) : null;
+      if (!it) return;
+      e.preventDefault();
+      planEl.setPointerCapture(e.pointerId);
+      drag = { id: it.id, sx: e.clientX, sy: e.clientY, ox: it.x, oy: it.y, moved: false, problem: null };
+      if (selected !== it.id) select(it.id);
+    });
+    planEl.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const rect = planEl.getBoundingClientRect();
+      const x = drag.ox + Math.round(((e.clientX - drag.sx) / rect.width) * room.w);
+      const y = drag.oy + Math.round(((e.clientY - drag.sy) / rect.height) * room.h);
+      const it = itemById(drag.id);
+      if (!it || (x === it.x && y === it.y)) return;
+      const r = moveTo(room, items, drag.id, x, y);
+      if (r.problem) {
+        drag.problem = r.problem;
+        return;
+      }
+      items = r.items;
+      drag.problem = null;
+      drag.moved = true;
+      drawPlan();
+    });
+    const endDrag = () => {
+      if (!drag) return;
+      const it = itemById(drag.id);
+      if (it && drag.moved) say(fill(s.messages.moved, { name: labelOf(it), x: metres(it.x), y: metres(it.y) }));
+      else if (it && drag.problem) say(problemText(it, drag.problem));
+      drag = null;
+      draw();
+    };
+    planEl.addEventListener('pointerup', endDrag);
+    planEl.addEventListener('pointercancel', endDrag);
+
+    function turnSelected() {
+      const it = itemById(selected);
+      if (!it) return say(s.selected.none);
+      const r = turn(room, items, it.id);
+      if (r.problem) say(problemText(it, r.problem));
+      else {
+        items = r.items;
+        say(fill(s.messages.turned, { name: labelOf(itemById(it.id)!) }));
+      }
+      draw();
+    }
+
+    function removeSelected() {
+      const it = itemById(selected);
+      if (!it) return say(s.selected.none);
+      const name = labelOf(it);
+      items = remove(items, it.id);
+      selected = null;
+      say(fill(s.messages.removed, { name }));
+      draw();
+    }
+
+    padEl.addEventListener('click', (e) => {
+      const t = (e.target as HTMLElement).closest<HTMLElement>('button');
+      if (!t) return;
+      if (t.dataset.rpMove) {
+        const [dx, dy] = t.dataset.rpMove.split(',').map(Number);
+        nudge(dx, dy);
+      } else if ('rpTurn' in t.dataset) turnSelected();
+      else if ('rpRemove' in t.dataset) removeSelected();
+    });
+
+    listEl.addEventListener('click', (e) => {
+      const t = (e.target as HTMLElement).closest<HTMLElement>('[data-id]');
+      if (t) select(t.dataset.id ?? null);
+    });
+
+    root.querySelectorAll<HTMLElement>('[data-rp-add]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const kind = btn.dataset.rpAdd as Kind;
+        const id = `p${++seq}`;
+        const r = add(room, items, kind, id);
+        if (r.problem || !r.added) {
+          say(fill(s.messages.full, { name: nameOf(kind) }));
+          return;
+        }
+        items = r.items;
+        selected = id;
+        say(fill(s.messages.added, { name: labelOf(r.added) }));
+        draw();
+      });
+    });
+
+    roomForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const w = snapSide(wIn.value);
+      const l = snapSide(lIn.value);
+      if (w === null || l === null) {
+        fixEl.textContent = s.room.fix;
+        wIn.setAttribute('aria-invalid', String(w === null));
+        lIn.setAttribute('aria-invalid', String(l === null));
+        return;
+      }
+      fixEl.textContent = '';
+      wIn.removeAttribute('aria-invalid');
+      lIn.removeAttribute('aria-invalid');
+      room = roomOf(w, l);
+      const fit = fitAfterResize(room, items);
+      items = fit.items;
+      if (!itemById(selected)) selected = null;
+      const dims = { w: (w / 100).toFixed(2), h: (l / 100).toFixed(2), n: fit.dropped };
+      say(fill(fit.dropped ? s.room.resized : s.room.drawn, dims));
+      draw();
+    });
+
+    // Starting layout: a sofa and a coffee table, so the plan is not empty on first visit.
+    for (const k of ['sofa', 'table'] as Kind[]) {
+      const r = add(room, items, k, `p${++seq}`);
+      items = r.items;
+    }
+    draw();
+  }
+</script>
