@@ -1,0 +1,136 @@
+// Every string the room planner shows. The Arabic object must have the same shape.
+const en = {
+  label: 'Room planner',
+  title: 'Room planner',
+  intro: 'Draw the room to scale, then add furniture. One square on the grid is 25 cm. Drag a piece with a mouse or finger, or select it and use the arrow keys or buttons.',
+  room: {
+    title: 'Room size',
+    width: 'Width (m)',
+    length: 'Length (m)',
+    draw: 'Draw room',
+    hint: 'Sides from 1.50 m to 9.00 m, rounded to the nearest 25 cm.',
+    fix: 'Enter a side from 1.50 to 9.00 metres.',
+    resized: 'Room drawn at {w} × {h} m. {n} piece(s) did not fit the new size and were removed.',
+    drawn: 'Room drawn at {w} × {h} m.',
+  },
+  add: {
+    title: 'Add furniture',
+    button: 'Add {name}',
+  },
+  names: {
+    sofa: 'Sofa',
+    bed: 'Bed',
+    table: 'Coffee table',
+    dining: 'Dining table',
+    wardrobe: 'Wardrobe',
+    desk: 'Desk',
+    chair: 'Chair',
+  },
+  plan: {
+    title: 'Plan',
+    region: 'Room plan. Select a piece in the list, then use the arrow keys to move it. Shift moves four squares. R turns it. Delete removes it.',
+    empty: 'The room is empty. Add a piece of furniture to start.',
+    item: '{name}, {w} × {h} m, {x} m from the left and {y} m from the top',
+  },
+  selected: {
+    title: 'Selected piece',
+    none: 'Nothing selected. Choose a piece in the list.',
+    up: 'Up',
+    down: 'Down',
+    left: 'Left',
+    right: 'Right',
+    turn: 'Turn',
+    remove: 'Remove',
+  },
+  list: {
+    title: 'Pieces in the room',
+    select: 'Select {name}',
+  },
+  messages: {
+    added: '{name} added. It is selected.',
+    full: 'There is no free space to add {name}. Make the room bigger or remove a piece.',
+    moved: 'Moved {name} to {x} m from the left and {y} m from the top.',
+    turned: 'Turned {name}.',
+    removed: 'Removed {name}.',
+    outside: 'That would go past the wall. {name} was not moved.',
+    overlap: 'That would overlap another piece. {name} was not moved.',
+  },
+  result: {
+    title: 'Floor',
+    floor: 'Floor area: {v} m²',
+    used: 'Furniture takes {v} m² ({p}% of the floor), with each piece rounded up to 25 cm.',
+  },
+  note:
+    'This is a plan only. It does not show doors, windows, sockets or pipes. Check the real room with your builder before you buy or move anything. Ask an electrician before moving a socket, and a structural engineer before changing a wall.',
+  open: 'Plan the room to scale',
+  footer: 'Room planner',
+};
+
+const ar: typeof en = {
+  label: 'مخطط الغرفة',
+  title: 'مخطط الغرفة',
+  intro: 'ارسم الغرفة بمقياس رسم، ثم أضف الأثاث. كل مربّع في الشبكة 25 سم. اسحب القطعة بالفأرة أو بالإصبع، أو اختَرها واستخدم أزرار الأسهم.',
+  room: {
+    title: 'قياس الغرفة',
+    width: 'العرض (م)',
+    length: 'الطول (م)',
+    draw: 'ارسم الغرفة',
+    hint: 'الأضلاع من 1.50 م إلى 9.00 م، وتُقرَّب إلى أقرب 25 سم.',
+    fix: 'أدخل ضلعاً من 1.50 إلى 9.00 متر.',
+    resized: 'رُسمت الغرفة بقياس {w} × {h} م. أُزيلت {n} من القطع لأنها لا تتّسع في القياس الجديد.',
+    drawn: 'رُسمت الغرفة بقياس {w} × {h} م.',
+  },
+  add: {
+    title: 'أضف أثاثاً',
+    button: 'أضف {name}',
+  },
+  names: {
+    sofa: 'كنبة',
+    bed: 'سرير',
+    table: 'طاولة صالون',
+    dining: 'طاولة طعام',
+    wardrobe: 'دولاب',
+    desk: 'مكتب',
+    chair: 'كرسي',
+  },
+  plan: {
+    title: 'المسقط',
+    region: 'مسقط الغرفة. اختر قطعة من القائمة، ثم حرّكها بمفاتيح الأسهم. مفتاح Shift يحرّكها أربعة مربعات، وحرف R يديرها، ومفتاح Delete يحذفها.',
+    empty: 'الغرفة فارغة. أضف قطعة أثاث للبدء.',
+    item: '{name}، {w} × {h} م، على بُعد {x} م من اليسار و{y} م من الأعلى',
+  },
+  selected: {
+    title: 'القطعة المختارة',
+    none: 'لم تُختر قطعة. اختر قطعة من القائمة.',
+    up: 'أعلى',
+    down: 'أسفل',
+    left: 'يسار',
+    right: 'يمين',
+    turn: 'أدِرها',
+    remove: 'احذف',
+  },
+  list: {
+    title: 'القطع في الغرفة',
+    select: 'اختر {name}',
+  },
+  messages: {
+    added: 'تمت إضافة {name}، وهي مختارة الآن.',
+    full: 'لا توجد مساحة فارغة لإضافة {name}. كبّر الغرفة أو احذف قطعة.',
+    moved: 'تم نقل {name} إلى {x} م من اليسار و{y} م من الأعلى.',
+    turned: 'تم تدوير {name}.',
+    removed: 'تم حذف {name}.',
+    outside: 'هذا سيتجاوز الجدار. لم يتم نقل {name}.',
+    overlap: 'هذا سيتداخل مع قطعة أخرى. لم يتم نقل {name}.',
+  },
+  result: {
+    title: 'الأرضية',
+    floor: 'مساحة الأرضية: {v} م²',
+    used: 'يشغل الأثاث {v} م² ({p}% من الأرضية)، وكل قطعة مقرّبة إلى 25 سم.',
+  },
+  note:
+    'هذا مخطط فقط، ولا يُظهر الأبواب والنوافذ والمقابس والأنابيب. تحقّق من الغرفة الحقيقية مع المقاول قبل الشراء أو النقل. استشر كهربائياً قبل نقل مقبس، ومهندساً إنشائياً قبل تغيير جدار.',
+  open: 'خطّط الغرفة بمقياس رسم',
+  footer: 'مخطط الغرفة',
+};
+
+export { en, ar };
