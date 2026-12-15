@@ -13,6 +13,7 @@ import { en as tlEn, ar as tlAr } from '../features/project-timeline/strings';
 import PaintCalculator from '../features/paint-calculator/PaintCalculator.astro';
 import ThemeToggle from '../features/blueprint-theme/ThemeToggle.astro';
 import StyleQuiz from '../features/style-quiz/StyleQuiz.astro';
+import CompareEstimates from '../features/compare-estimates/CompareEstimates.astro';
 import { en as sqEn, ar as sqAr } from '../features/style-quiz/strings';
 import { en as pcEn, ar as pcAr } from '../features/paint-calculator/strings';
 import Photo from '../Photo.astro';
@@ -28,6 +29,15 @@ const mb = lang === 'ar' ? mbAr : mbEn;
 const tl = lang === 'ar' ? tlAr : tlEn;
 const pc = lang === 'ar' ? pcAr : pcEn;
 const sq = lang === 'ar' ? sqAr : sqEn;
+const cmpNames = {
+  types: Object.fromEntries(projectTypes.map((k) => [k, t.quote.s1.types[k].name])),
+  finishes: Object.fromEntries(finishes.map((k) => [k, t.quote.s3.levels[k].name])),
+  extras: Object.fromEntries(extraKeys.map((k) => [k, t.quote.s4.extras[k].name])),
+  currency: t.quote.panel.currency,
+  weeks: t.quote.panel.weeks,
+  unit: t.quote.s2.unit,
+  locale: lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB',
+};
 
 const projects = projectData.map((d) => ({ ...d, ...p.items[d.id as keyof typeof p.items] }));
 const featured = ['dabouq-kitchen', 'khalda-ensuite', 'jubeiha-apartment']
@@ -711,6 +721,7 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
         </aside>
       </div>
       <Saved lang={lang} />
+      <CompareEstimates lang={lang} names={cmpNames} />
     </section>
 
     <section class="hb-view" data-view="materials" aria-labelledby="hb-h-mat" hidden>
@@ -2121,7 +2132,10 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
         renderList();
       },
     };
-    const renderList = () => renderSaved(listEl, emptyEl, saved, svLabels, handlers, pendingRemove);
+    const renderList = () => {
+      renderSaved(listEl, emptyEl, saved, svLabels, handlers, pendingRemove);
+      document.dispatchEvent(new CustomEvent('hb:saved-changed')); // lets the comparison refresh
+    };
 
     saveBtn.addEventListener('click', () => {
       saveBtn.disabled = true;
