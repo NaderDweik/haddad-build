@@ -1,0 +1,446 @@
+---
+// Handover snag list: room, note, optional photo, status, and a printable sheet. Rules in logic.ts, wording in strings.ts.
+import { rooms } from './logic';
+import { en, ar } from './strings';
+
+interface Props { lang: 'en' | 'ar' }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const locale = lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB';
+const statusKeys = ['open', 'fixed', 'accepted'] as const;
+---
+
+<header class="hb-pagehead">
+  <div class="hb-wrap">
+    <p class="hb-label" data-rise style="--i:0">{s.label}</p>
+    <h1 class="hb-h1" id="hb-h-snag" tabindex="-1" data-rise style="--i:1">{s.title}</h1>
+    <p class="hb-pagehead__intro" data-rise style="--i:2">{s.intro}</p>
+  </div>
+</header>
+
+<div class="hb-wrap hb-sn" data-sn data-lang={lang} data-locale={locale} data-rise style="--i:3">
+  <form class="hb-sn__form" data-sn-form novalidate aria-labelledby="hb-sn-add">
+    <h2 class="hb-sn__h" id="hb-sn-add">{s.form.title}</h2>
+
+    <div class="hb-sn__f">
+      <label class="hb-sn__lbl" for="hb-sn-room">{s.form.room}</label>
+      <select class="hb-sn__input" id="hb-sn-room" data-sn-room>
+        {rooms.map((r) => <option value={r}>{s.rooms[r]}</option>)}
+      </select>
+    </div>
+
+    <div class="hb-sn__f">
+      <label class="hb-sn__lbl" for="hb-sn-note">{s.form.note}</label>
+      <textarea class="hb-sn__input hb-sn__area" id="hb-sn-note" rows="3" maxlength="200" aria-describedby="hb-sn-note-hint" data-sn-note></textarea>
+      <p class="hb-sn__hint" id="hb-sn-note-hint">{s.form.noteHint}</p>
+    </div>
+
+    <div class="hb-sn__f">
+      <label class="hb-sn__lbl" for="hb-sn-photo">{s.form.photo}</label>
+      <input class="hb-sn__file" id="hb-sn-photo" type="file" accept="image/*" aria-describedby="hb-sn-photo-hint" data-sn-photo />
+      <p class="hb-sn__hint" id="hb-sn-photo-hint">{s.form.photoHint}</p>
+      <div class="hb-sn__prev" data-sn-prev hidden>
+        <img class="hb-sn__thumb" alt={s.photo.preview} data-sn-thumb />
+        <button type="button" class="hb-chip" data-sn-clear>{s.photo.remove}</button>
+      </div>
+    </div>
+
+    <p class="hb-sn__fix" data-sn-fix aria-live="polite"></p>
+    <button type="submit" class="hb-btn hb-btn--ink">{s.form.add}</button>
+  </form>
+
+  <section class="hb-sn__sec" aria-labelledby="hb-sn-list-h">
+    <div class="hb-sn__top">
+      <h2 class="hb-sn__h" id="hb-sn-list-h">{s.title}</h2>
+      <button type="button" class="hb-btn hb-btn--line" data-sn-print>{s.print}</button>
+    </div>
+    <p class="hb-sn__count" data-sn-counts aria-live="polite"></p>
+    <div class="hb-sn__filters" role="group" aria-label={s.filter.label}>
+      <button type="button" class="hb-chip" data-sn-filter="all" aria-pressed="true">{s.filter.all}</button>
+      {statusKeys.map((k) => (
+        <button type="button" class="hb-chip" data-sn-filter={k} aria-pressed="false">{s.statuses[k]}</button>
+      ))}
+    </div>
+    <p class="hb-sn__empty" data-sn-empty></p>
+    <ol class="hb-sn__list" data-sn-list tabindex="-1"></ol>
+    <p class="hb-sn__status" data-sn-status aria-live="polite"></p>
+    <p class="hb-sn__storage" data-sn-storage></p>
+  </section>
+
+  <p class="hb-sn__warn">{s.note}</p>
+  <div class="hb-sn-sheet" data-sn-sheet aria-hidden="true"></div>
+</div>
+
+<style is:global>
+  .hb-sn { padding-block: clamp(8px, 2vw, 16px) clamp(48px, 7vw, 88px); display: grid; gap: 32px; }
+  @media (min-width: 900px) { .hb-sn { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); align-items: start; column-gap: 40px; } .hb-sn__warn { grid-column: 1 / -1; } }
+  .hb-sn__form, .hb-sn__sec { display: grid; gap: 14px; min-width: 0; }
+  .hb-sn__form { margin: 0; padding: 20px; background: var(--white); border: 1.5px solid var(--ink); }
+  .hb-sn__h { font-weight: 700; font-size: 1.3rem; margin: 0; }
+  .hb-sn__f { display: grid; gap: 6px; min-width: 0; }
+  .hb-sn__lbl { font: 500 12px/1.3 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .hb-sn__input {
+    width: 100%; min-height: 44px; padding: 10px 12px; font-family: inherit; font-size: 16px; line-height: 1.4; color: var(--ink);
+    background: var(--paper); border: 1.5px solid var(--ink); border-radius: 0;
+  }
+  .hb-sn__area { resize: vertical; min-height: 88px; }
+  .hb-sn__file { width: 100%; min-height: 44px; color: var(--ink); font-size: 0.95rem; }
+  .hb-sn__file::file-selector-button { min-height: 44px; margin-inline-end: 12px; padding: 0 14px; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--on-solid); background: var(--solid); border: 0; cursor: pointer; }
+  .hb-sn__input:focus-visible, .hb-sn__file:focus-visible, .hb-sn .hb-chip:focus-visible, .hb-sn .hb-btn:focus-visible, .hb-sn__list:focus-visible {
+    outline: 3px solid var(--yellow); outline-offset: 3px; box-shadow: 0 0 0 6px var(--ink);
+  }
+  .hb-sn__input[aria-invalid='true'] { box-shadow: inset 4px 0 0 var(--yellow); }
+  .hb-sn__hint { color: var(--muted); font-size: 0.9rem; line-height: 1.5; margin: 0; }
+  .hb-sn__prev { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .hb-sn__prev[hidden] { display: none; }
+  .hb-sn__thumb { width: 120px; height: 90px; object-fit: cover; border: 1.5px solid var(--ink); }
+  .hb-sn__fix { min-height: 1.4em; margin: 0; font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--ink); }
+  .hb-sn__fix:not(:empty) { border-inline-start: 4px solid var(--yellow); padding-inline-start: 10px; }
+  .hb-sn__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  .hb-sn__count { font: 500 13px/1.5 var(--f-mono); color: var(--text-2); margin: 0; }
+  .hb-sn__filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hb-sn__empty { color: var(--muted); margin: 0; }
+  .hb-sn__empty:empty { display: none; }
+  .hb-sn__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .hb-sn__list:focus-visible { outline-offset: 6px; }
+  .hb-sn__item { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px; background: var(--white); border: 1.5px solid var(--ink); }
+  .hb-sn__item[data-st='fixed'] { border-inline-start: 6px solid var(--blue); }
+  .hb-sn__item[data-st='accepted'] { border-inline-start: 6px solid var(--solid); }
+  .hb-sn__meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font: 500 12px/1.4 var(--f-mono); color: var(--muted); }
+  .hb-sn__room { font-weight: 700; font-size: 1rem; color: var(--ink); }
+  .hb-sn__text { margin: 0; line-height: 1.55; color: var(--ink); overflow-wrap: anywhere; }
+  .hb-sn__pic { width: 100%; max-width: 280px; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--ink); }
+  .hb-sn__row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .hb-sn__sel { min-height: 44px; min-width: 0; padding: 8px 10px; font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 0; }
+  .hb-sn__status { min-height: 1.5em; font: 500 13px/1.4 var(--f-mono); color: var(--ink); margin: 0; }
+  .hb-sn__storage { color: var(--muted); font-size: 0.9rem; line-height: 1.5; margin: 0; }
+  .hb-sn__storage:empty { display: none; }
+  .hb-sn__warn { color: var(--muted); font-size: 0.92rem; line-height: 1.6; max-width: 64ch; margin: 0; border-inline-start: 4px solid var(--yellow); padding-inline-start: 14px; }
+  .hb-sn-sheet { display: none; }
+  @media (prefers-reduced-motion: reduce) { .hb-sn * { transition: none !important; } }
+  @media print {
+    html, body { background: #fff !important; color: #000 !important; }
+    body > * { display: none !important; }
+    body > .hb-sn-sheet { display: block !important; box-sizing: border-box; width: 100%; padding: 14mm; background: #fff; color: #000; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    body > .hb-sn-sheet, body > .hb-sn-sheet * { visibility: visible !important; } /* the saved-estimates print rule hides body * */
+    .hb-sn-sheet__code { margin: 0; font: 700 11px/1 monospace; letter-spacing: 0.1em; }
+    .hb-sn-sheet__title { margin: 8px 0 4px; font-size: 22px; }
+    .hb-sn-sheet__meta { margin: 0 0 14px; font-size: 12px; }
+    .hb-sn-sheet__room { margin: 16px 0 6px; font-size: 15px; border-bottom: 2px solid #000; padding-bottom: 4px; }
+    .hb-sn-sheet__table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .hb-sn-sheet__table th, .hb-sn-sheet__table td { text-align: start; vertical-align: top; padding: 6px 4px; border-bottom: 1px solid #999; }
+    .hb-sn-sheet__pic { width: 48mm; height: auto; display: block; }
+    .hb-sn-sheet__sign { margin: 28px 0 0; font-size: 12px; }
+  }
+</style>
+
+<script>
+  import { addSnag, byRoom, cleanNote, counts, isPhoto, limits, newId, parseSnags, removeSnag, setStatus, statuses, storageKey, visible, type Filter, type Room, type Snag, type Status } from './logic';
+  import { en, ar } from './strings';
+
+  const root = document.querySelector<HTMLElement>('[data-sn]');
+  if (root) {
+    const s = root.dataset.lang === 'ar' ? ar : en;
+    const locale = root.dataset.locale ?? 'en-GB';
+    const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const form = q<HTMLFormElement>('[data-sn-form]');
+    const roomIn = q<HTMLSelectElement>('[data-sn-room]');
+    const noteIn = q<HTMLTextAreaElement>('[data-sn-note]');
+    const photoIn = q<HTMLInputElement>('[data-sn-photo]');
+    const prevEl = q<HTMLElement>('[data-sn-prev]');
+    const thumb = q<HTMLImageElement>('[data-sn-thumb]');
+    const fixEl = q<HTMLElement>('[data-sn-fix]');
+    const countsEl = q<HTMLElement>('[data-sn-counts]');
+    const emptyEl = q<HTMLElement>('[data-sn-empty]');
+    const listEl = q<HTMLOListElement>('[data-sn-list]');
+    const statusEl = q<HTMLElement>('[data-sn-status]');
+    const storageEl = q<HTMLElement>('[data-sn-storage]');
+    const sheetEl = q<HTMLElement>('[data-sn-sheet]');
+    const filterBtns = root.querySelectorAll<HTMLButtonElement>('[data-sn-filter]');
+
+    const fill = (t: string, v: Record<string, string | number>) => t.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
+    const roomName = (r: Room) => s.rooms[r];
+    const statusName = (st: Status) => s.statuses[st];
+    const when = (iso: string) => new Date(iso).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
+
+    // Storage may be blocked or hold junk: the page still works, in memory, for this visit.
+    let list: Snag[] = [];
+    let persistent = true;
+    let stored = true; // false while the last save did not fit on this device
+    try {
+      list = parseSnags(localStorage.getItem(storageKey));
+    } catch {
+      persistent = false;
+    }
+    let filter: Filter = 'all';
+    let photo: string | undefined;
+
+    function save(): boolean {
+      if (!persistent) return false;
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(list));
+        stored = true;
+      } catch {
+        stored = false;
+      }
+      return stored;
+    }
+
+    // Phone photos are large: draw them on a canvas, longest side about 900px, JPEG 0.7 (0.5 if still too big).
+    async function shrink(file: File): Promise<string> {
+      if (!file.type.startsWith('image/')) throw new Error('type');
+      const bmp = await createImageBitmap(file);
+      const scale = Math.min(1, limits.maxSide / Math.max(bmp.width, bmp.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bmp.width * scale));
+      canvas.height = Math.max(1, Math.round(bmp.height * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('canvas');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      bmp.close?.();
+      for (const quality of [0.7, 0.5]) {
+        const url = canvas.toDataURL('image/jpeg', quality);
+        if (isPhoto(url)) return url;
+      }
+      throw new Error('big');
+    }
+
+    function renderCounts() {
+      const c = counts(list);
+      countsEl.textContent = fill(s.list.counts, { open: c.open, fixed: c.fixed, accepted: c.accepted, total: c.total });
+      filterBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.snFilter === filter)));
+    }
+
+    function renderList(focusSel?: string) {
+      renderCounts();
+      const shown = visible(list, filter);
+      listEl.replaceChildren();
+      emptyEl.textContent = list.length === 0 ? s.list.empty : shown.length === 0 ? s.list.emptyFilter : '';
+      for (const snag of shown) {
+        const li = document.createElement('li');
+        li.className = 'hb-sn__item';
+        li.dataset.st = snag.status;
+        const meta = document.createElement('div');
+        meta.className = 'hb-sn__meta';
+        const room = document.createElement('span');
+        room.className = 'hb-sn__room';
+        room.textContent = roomName(snag.room);
+        const date = document.createElement('time');
+        date.dateTime = snag.createdAt;
+        date.textContent = when(snag.createdAt);
+        meta.append(room, date);
+        li.append(meta);
+        const text = document.createElement('p');
+        text.className = 'hb-sn__text';
+        text.textContent = snag.note;
+        li.append(text);
+        if (snag.photo) {
+          const img = document.createElement('img');
+          img.className = 'hb-sn__pic';
+          img.alt = s.photo.preview;
+          img.loading = 'lazy';
+          img.src = snag.photo;
+          li.append(img);
+        }
+        const row = document.createElement('div');
+        row.className = 'hb-sn__row';
+        const sel = document.createElement('select');
+        sel.className = 'hb-sn__sel';
+        sel.dataset.snStatus = snag.id;
+        sel.setAttribute('aria-label', fill(s.list.statusFor, { note: snag.note }));
+        for (const st of statuses) {
+          const opt = document.createElement('option');
+          opt.value = st;
+          opt.textContent = statusName(st);
+          opt.selected = st === snag.status;
+          sel.append(opt);
+        }
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'hb-btn hb-btn--line';
+        del.dataset.snRemove = snag.id;
+        del.textContent = s.list.remove;
+        del.setAttribute('aria-label', fill(s.list.removeFor, { note: snag.note }));
+        row.append(sel, del);
+        li.append(row);
+        listEl.append(li);
+      }
+      if (focusSel) listEl.querySelector<HTMLElement>(focusSel)?.focus();
+    }
+
+    function announce(msg: string) {
+      statusEl.textContent = msg;
+    }
+
+    function showStorage(extra = '') {
+      storageEl.textContent = !persistent ? s.storage.off : stored ? `${s.storage.saved}${extra ? ` ${extra}` : ''}` : s.storage.full;
+    }
+
+    function clearPhoto() {
+      photo = undefined;
+      photoIn.value = '';
+      thumb.removeAttribute('src');
+      prevEl.hidden = true;
+    }
+
+    // Save; if the device is full, the snag is kept without its photo and the user is told.
+    // If the device is full, the photo is the first thing to go. If the note still does not fit, it stays on this page.
+    function persistAdded(): string | null {
+      if (!persistent || save()) return null;
+      const last = list[list.length - 1];
+      if (last.photo) {
+        const { photo: _dropped, ...rest } = last;
+        list = [...list.slice(0, -1), rest];
+        if (save()) return s.photo.storage;
+      }
+      return s.storage.full;
+    }
+
+    photoIn.addEventListener('change', async () => {
+      fixEl.textContent = '';
+      const file = photoIn.files?.[0];
+      if (!file) return clearPhoto();
+      try {
+        photo = await shrink(file);
+        thumb.src = photo;
+        prevEl.hidden = false;
+      } catch (err) {
+        clearPhoto();
+        fixEl.textContent = (err as Error).message === 'big' ? s.photo.big : s.photo.fail;
+      }
+    });
+
+    q<HTMLButtonElement>('[data-sn-clear]').addEventListener('click', () => {
+      clearPhoto();
+      photoIn.focus();
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const note = cleanNote(noteIn.value);
+      if (note === null) {
+        noteIn.setAttribute('aria-invalid', 'true');
+        fixEl.textContent = s.form.noteFix;
+        noteIn.focus();
+        return;
+      }
+      if (list.length >= limits.maxSnags) {
+        fixEl.textContent = s.form.full;
+        return;
+      }
+      noteIn.removeAttribute('aria-invalid');
+      const room = roomIn.value as Room;
+      const res = addSnag(list, { id: newId(Date.now(), Math.random()), room, note, photo, createdAt: new Date().toISOString() });
+      if (res.error) {
+        fixEl.textContent = res.error === 'full' ? s.form.full : s.form.noteFix;
+        return;
+      }
+      list = res.list;
+      fixEl.textContent = persistAdded() ?? '';
+      announce(s.list.added);
+      showStorage();
+      noteIn.value = '';
+      clearPhoto();
+      filter = 'all';
+      renderList();
+      noteIn.focus();
+    });
+
+    filterBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        filter = (b.dataset.snFilter as Filter) ?? 'all';
+        renderList();
+      }),
+    );
+
+    listEl.addEventListener('change', (e) => {
+      const sel = e.target as HTMLSelectElement;
+      if (!sel.dataset.snStatus) return;
+      const st = sel.value as Status;
+      list = setStatus(list, sel.dataset.snStatus, st);
+      save();
+      showStorage();
+      announce(fill(s.list.changed, { status: statusName(st) }));
+      renderList(`[data-sn-status="${sel.dataset.snStatus}"]`);
+    });
+
+    listEl.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-sn-remove]');
+      if (!btn) return;
+      const id = btn.dataset.snRemove!;
+      const index = Array.from(listEl.children).indexOf(btn.closest('li')!);
+      list = removeSnag(list, id);
+      save();
+      showStorage();
+      announce(s.list.removed);
+      renderList();
+      const next = listEl.children[Math.min(index, listEl.children.length - 1)] as HTMLElement | undefined;
+      (next?.querySelector<HTMLElement>('select') ?? listEl).focus();
+    });
+
+    // The printed sheet lists every snag grouped by room, with a line for the builder and the client to sign.
+    function buildSheet() {
+      sheetEl.replaceChildren();
+      const el = (tag: string, cls: string, text?: string) => {
+        const n = document.createElement(tag);
+        n.className = cls;
+        if (text !== undefined) n.textContent = text;
+        return n;
+      };
+      sheetEl.append(el('p', 'hb-sn-sheet__code', s.sheet.code));
+      sheetEl.append(el('h1', 'hb-sn-sheet__title', s.sheet.title));
+      sheetEl.append(el('p', 'hb-sn-sheet__meta', fill(s.sheet.printed, { date: new Date().toLocaleDateString(locale) })));
+      if (list.length === 0) {
+        sheetEl.append(el('p', '', s.sheet.none));
+        return;
+      }
+      for (const g of byRoom(list)) {
+        sheetEl.append(el('h2', 'hb-sn-sheet__room', roomName(g.room)));
+        const table = document.createElement('table');
+        table.className = 'hb-sn-sheet__table';
+        const head = document.createElement('tr');
+        for (const h of [s.sheet.what, s.sheet.status, s.sheet.added, s.sheet.photo]) {
+          const th = document.createElement('th');
+          th.scope = 'col';
+          th.textContent = h;
+          head.append(th);
+        }
+        table.append(head);
+        for (const snag of g.items) {
+          const tr = document.createElement('tr');
+          tr.append(el('td', '', snag.note), el('td', '', statusName(snag.status)), el('td', '', when(snag.createdAt)));
+          const pic = document.createElement('td');
+          if (snag.photo) {
+            const img = document.createElement('img');
+            img.className = 'hb-sn-sheet__pic';
+            img.alt = '';
+            img.src = snag.photo;
+            pic.append(img);
+          }
+          tr.append(pic);
+          table.append(tr);
+        }
+        sheetEl.append(table);
+      }
+      sheetEl.append(el('p', 'hb-sn-sheet__sign', s.sheet.sign));
+    }
+
+    // Print only the sheet: it is moved to the top of the body for the print, then put back.
+    const printBtn = q<HTMLButtonElement>('[data-sn-print]');
+    printBtn.addEventListener('click', () => {
+      buildSheet();
+      document.body.append(sheetEl);
+      const back = () => {
+        root.append(sheetEl);
+        window.removeEventListener('afterprint', back);
+      };
+      window.addEventListener('afterprint', back, { once: true });
+      window.print();
+    });
+
+    showStorage();
+    renderList();
+  }
+</script>
