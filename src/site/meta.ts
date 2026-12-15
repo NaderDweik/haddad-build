@@ -45,6 +45,7 @@ export const meta: DemoMeta = {
       'Warranty tracker: each handed-over item with its cover, a countdown and a draft fix request to copy',
       'Share a saved estimate by link, read only, with a side by side comparison',
       'Site sessions: live places for the next two weeks, from the site\'s own API',
+      'Session booking with a code in one short form',
     ],
     ar: [
       'حاسبة تسعير فورية بنطاق سعر مباشر بالدينار',
@@ -73,6 +74,7 @@ export const meta: DemoMeta = {
       'متابعة الضمان: كل بند سُلّم مع مدة تغطيته والعدّاد ومسودة طلب إصلاح تُنسخ',
       'مشاركة تقدير محفوظ برابط للقراءة فقط، مع مقارنة جنباً إلى جنب',
       'جلسات الموقع: الأماكن المتبقية مباشرةً لأسبوعين قادمين',
+      'حجز الجلسات بنموذج قصير مع رمز للحجز',
     ],
   },
   views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'payments', 'glossary', 'snags', 'warranty', 'share', 'style', 'comfort', 'offline', 'privacy', 'sessions'],
