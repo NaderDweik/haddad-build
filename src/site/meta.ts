@@ -48,6 +48,7 @@ export const meta: DemoMeta = {
       'Session booking with a code in one short form',
       'Guests move or cancel a session with a code or a private link',
       'A staff desk with a safe sign-in and today at a glance',
+      'Day board for the team with one-press check-in',
     ],
     ar: [
       'حاسبة تسعير فورية بنطاق سعر مباشر بالدينار',
@@ -79,6 +80,7 @@ export const meta: DemoMeta = {
       'حجز الجلسات بنموذج قصير مع رمز للحجز',
       'نقل حجز الجلسة أو إلغاؤه برمز أو رابط خاص',
       'مكتب للفريق بتسجيل دخول آمن وملخص لليوم',
+      'لوحة يومية للفريق مع تسجيل الوصول بضغطة',
     ],
   },
   views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'payments', 'glossary', 'snags', 'warranty', 'share', 'style', 'comfort', 'offline', 'privacy', 'sessions', 'manage', 'desk'],
