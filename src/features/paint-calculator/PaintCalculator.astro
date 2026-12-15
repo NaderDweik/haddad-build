@@ -1,0 +1,202 @@
+---
+// Paint and tile calculator. Numbers are worked out in the browser by logic.ts.
+import { fill, tinSizes } from './logic';
+import { en, ar } from './strings';
+
+interface Props { lang: 'en' | 'ar' }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const defaults = {
+  length: '4', width: '3', height: '2.5', doors: '1', windows: '2',
+  coats: '2', coverage: '10', waste: '10',
+  tileWidth: '60', tileLength: '60', tileWaste: '10', perBox: '4',
+};
+const tinDefault = 4;
+---
+
+<header class="hb-pagehead">
+  <div class="hb-wrap">
+    <p class="hb-label" data-rise style="--i:0">{s.label}</p>
+    <h1 class="hb-h1" id="hb-h-calc" tabindex="-1" data-rise style="--i:1">{s.title}</h1>
+    <p class="hb-pagehead__intro" data-rise style="--i:2">{s.intro}</p>
+  </div>
+</header>
+
+<div class="hb-wrap hb-pc" data-pc data-lang={lang} data-rise style="--i:3">
+  <form class="hb-pc__grid" data-pc-form>
+    <div class="hb-pc__col">
+      <fieldset class="hb-pc__set">
+        <legend class="hb-pc__h">{s.room.title}</legend>
+        <div class="hb-pc__row hb-pc__row--3">
+          <div class="hb-pc__f"><label class="hb-pc__lbl" for="hb-pc-length">{s.room.length}</label><input class="hb-pc__input" id="hb-pc-length" type="text" inputmode="decimal" autocomplete="off" value={defaults.length} data-pc-f="length" /></div>
+          <div class="hb-pc__f"><label class="hb-pc__lbl" for="hb-pc-width">{s.room.width}</label><input class="hb-pc__input" id="hb-pc-width" type="text" inputmode="decimal" autocomplete="off" value={defaults.width} data-pc-f="width" /></div>
+          <div class="hb-pc__f"><label class="hb-pc__lbl" for="hb-pc-height">{s.room.height}</label><input class="hb-pc__input" id="hb-pc-height" type="text" inputmode="decimal" autocomplete="off" value={defaults.height} data-pc-f="height" /></div>
+        </div>
+        <div class="hb-pc__row">
+          <div class="hb-pc__f"><label class="hb-pc__lbl" for="hb-pc-doors">{s.room.doors}</label><input class="hb-pc__input" id="hb-pc-doors" type="text" inputmode="numeric" autocomplete="off" value={defaults.doors} data-pc-f="doors" /></div>
+          <div class="hb-pc__f"><label class="hb-pc__lbl" for="hb-pc-windows">{s.room.windows}</label><input class="hb-pc__input" id="hb-pc-windows" type="text" inputmode="numeric" autocomplete="off" value={defaults.windows} data-pc-f="windows" /></div>
+        </div>
+        <p class="hb-pc__hint">{s.room.note}</p>
+      </fieldset>
+
+      <fieldset class="hb-pc__set">
+        <legend class="hb-pc__h">{s.paint.title}</legend>
+        <div class="hb-pc__row">
+          <div class="hb-pc__f"><label class="hb-pc__lbl" for="hb-pc-coats">{s.paint.coats}</label><input class="hb-pc__input" id="hb-pc-coats" type="text" inputmode="numeric" autocomplete="off" value={defaults.coats} data-pc-f="coats" /></div>
+          <div class="hb-pc__f"><label class="hb-pc__lbl" for="hb-pc-coverage">{s.paint.coverage}</label><input class="hb-pc__input" id="hb-pc-coverage" type="text" inputmode="decimal" autocomplete="off" value={defaults.coverage} data-pc-f="coverage" /></div>
+          <div class="hb-pc__f"><label class="hb-pc__lbl" for="hb-pc-waste">{s.paint.waste}</label><input class="hb-pc__input" id="hb-pc-waste" type="text" inputmode="numeric" autocomplete="off" value={defaults.waste} data-pc-f="waste" /></div>
+        </div>
+        <div class="hb-pc__tin" role="group" aria-labelledby="hb-pc-tin-l">
+          <span class="hb-pc__lbl" id="hb-pc-tin-l">{s.paint.tin}</span>
+          <div class="hb-chips">
+            {tinSizes.map((n) => (
+              <button type="button" class="hb-chip" data-pc-tin={n} aria-pressed={n === tinDefault ? 'true' : 'false'}>{fill(s.paint.tinLabel, { n })}</button>
+            ))}
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="hb-pc__set">
+        <legend class="hb-pc__h">{s.tile.title}</legend>
+        <div class="hb-pc__row">
+          <div class="hb-pc__f"><label class="hb-pc__lbl" for="hb-pc-tw">{s.tile.tileWidth}</label><input class="hb-pc__input" id="hb-pc-tw" type="text" inputmode="decimal" autocomplete="off" value={defaults.tileWidth} data-pc-f="tileWidth" /></div>
+          <div class="hb-pc__f"><label class="hb-pc__lbl" for="hb-pc-tl">{s.tile.tileLength}</label><input class="hb-pc__input" id="hb-pc-tl" type="text" inputmode="decimal" autocomplete="off" value={defaults.tileLength} data-pc-f="tileLength" /></div>
+        </div>
+        <div class="hb-pc__row">
+          <div class="hb-pc__f"><label class="hb-pc__lbl" for="hb-pc-twaste">{s.tile.waste}</label><input class="hb-pc__input" id="hb-pc-twaste" type="text" inputmode="numeric" autocomplete="off" value={defaults.tileWaste} data-pc-f="tileWaste" /></div>
+          <div class="hb-pc__f"><label class="hb-pc__lbl" for="hb-pc-perbox">{s.tile.perBox}</label><input class="hb-pc__input" id="hb-pc-perbox" type="text" inputmode="numeric" autocomplete="off" value={defaults.perBox} data-pc-f="perBox" /></div>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="hb-pc__col" aria-labelledby="hb-pc-res-h">
+      <h2 class="hb-pc__h" id="hb-pc-res-h">{s.results.title}</h2>
+      <section class="hb-pc__card" aria-labelledby="hb-pc-paint-h">
+        <h3 class="hb-pc__ct" id="hb-pc-paint-h">{s.results.paintTitle}</h3>
+        <ul class="hb-pc__lines" aria-live="polite" data-pc-paint></ul>
+      </section>
+      <section class="hb-pc__card" aria-labelledby="hb-pc-tile-h">
+        <h3 class="hb-pc__ct" id="hb-pc-tile-h">{s.results.tileTitle}</h3>
+        <ul class="hb-pc__lines" aria-live="polite" data-pc-tile></ul>
+      </section>
+      <p class="hb-pc__fix" role="status" data-pc-fix></p>
+      <p class="hb-pc__hint">{s.note}</p>
+      <p class="hb-pc__hint">{s.demo}</p>
+    </div>
+  </form>
+</div>
+
+<script>
+  import { fill, paintEstimate, parseNumber, tileEstimate, type Field, type Outcome, type PaintResult, type TileResult } from './logic';
+  import { en, ar } from './strings';
+
+  const root = document.querySelector<HTMLElement>('[data-pc]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const s = root.dataset.lang === 'ar' ? ar : en;
+    const input = (name: string) => root.querySelector<HTMLInputElement>(`[data-pc-f="${name}"]`)!;
+    const num = (name: string) => parseNumber(input(name).value);
+    const list = (sel: string) => root.querySelector<HTMLUListElement>(sel)!;
+    const paintEl = list('[data-pc-paint]');
+    const tileEl = list('[data-pc-tile]');
+    const fixEl = root.querySelector<HTMLElement>('[data-pc-fix]')!;
+    const tinBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-pc-tin]')];
+    let tin = 4;
+
+    // which input an error belongs to (tile waste has its own input)
+    const inputFor = (field: Field, tileSide: boolean): string => (field === 'waste' && tileSide ? 'tileWaste' : field === 'openings' ? 'doors' : field);
+    const fieldLabel = (field: Field, tileSide: boolean): string => {
+      const key = field === 'waste' && tileSide ? 'tileWaste' : field;
+      return (s.fields as Record<string, string>)[key] ?? key;
+    };
+    const line = (text: string) => {
+      const li = document.createElement('li');
+      li.textContent = text;
+      return li;
+    };
+    const f1 = (n: number) => n.toFixed(1);
+
+    function paintLines(r: Outcome<PaintResult>): HTMLLIElement[] {
+      if (!r.ok) return [line(s.results.paintWaiting)];
+      const v = r.value;
+      return [
+        line(fill(s.results.wallArea, { v: f1(v.wallArea) })),
+        line(fill(s.results.litres, { v: f1(v.litres) })),
+        line(fill(s.results.tins, { n: v.tins, t: v.tinSize, total: v.totalLitres })),
+      ];
+    }
+    function tileLines(r: Outcome<TileResult>): HTMLLIElement[] {
+      if (!r.ok) return [line(s.results.tileWaiting)];
+      const v = r.value;
+      return [
+        line(fill(s.results.floorArea, { v: f1(v.floorArea) })),
+        line(fill(s.results.tiles, { n: v.tiles })),
+        line(fill(s.results.boxes, { n: v.boxes, total: v.tilesInBoxes })),
+      ];
+    }
+
+    function compute() {
+      const room = { length: num('length'), width: num('width'), height: num('height'), doors: num('doors'), windows: num('windows') };
+      const paint = paintEstimate({ ...room, coats: num('coats'), coverage: num('coverage'), waste: num('waste'), tin });
+      const tile = tileEstimate({
+        length: room.length,
+        width: room.width,
+        tileWidth: num('tileWidth'),
+        tileLength: num('tileLength'),
+        waste: num('tileWaste'),
+        perBox: num('perBox'),
+      });
+      paintEl.replaceChildren(...paintLines(paint));
+      tileEl.replaceChildren(...tileLines(tile));
+
+      // flag the inputs that are wrong and name them once, in one line
+      const bad = new Map<string, string>(); // input name -> label
+      if (!paint.ok) bad.set(inputFor(paint.field, false), fieldLabel(paint.field, false));
+      if (!tile.ok) bad.set(inputFor(tile.field, true), fieldLabel(tile.field, true));
+      root.querySelectorAll<HTMLInputElement>('[data-pc-f]').forEach((i) => {
+        i.setAttribute('aria-invalid', String(bad.has(i.dataset.pcF!)));
+      });
+      const labels = [...new Set(bad.values())];
+      fixEl.textContent = labels.length ? fill(s.fix, { list: labels.join(', ') }) : '';
+    }
+
+    root.querySelectorAll<HTMLInputElement>('[data-pc-f]').forEach((i) => i.addEventListener('input', compute));
+    tinBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        tin = Number(b.dataset.pcTin);
+        tinBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        compute();
+      })
+    );
+    compute();
+  }
+</script>
+
+<style is:global>
+  .hb-pc { padding-block: clamp(8px, 2vw, 16px) clamp(48px, 7vw, 88px); }
+  .hb-pc__grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 48px); align-items: start; margin: 0; }
+  @media (max-width: 900px) { .hb-pc__grid { grid-template-columns: minmax(0, 1fr); } }
+  .hb-pc__col { min-width: 0; display: grid; gap: 28px; align-content: start; }
+  .hb-pc__set { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 14px; align-content: start; }
+  .hb-pc__h { font-weight: 700; font-size: 1.3rem; padding: 0; margin-bottom: 2px; }
+  .hb-pc__lbl { font: 500 12px/1.3 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .hb:lang(ar) .hb-pc__lbl { letter-spacing: 0; text-transform: none; }
+  .hb-pc__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .hb-pc__row--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hb-pc__f { display: grid; gap: 6px; min-width: 0; }
+  .hb-pc__input {
+    min-height: 46px; width: 100%; padding: 10px 12px; background: var(--white); color: var(--ink);
+    border: 1.5px solid var(--ink); border-radius: 0; font-size: 16px; font-variant-numeric: tabular-nums;
+  }
+  .hb-pc__input[aria-invalid='true'] { border-color: #8a1c1c; box-shadow: inset 0 0 0 1px #8a1c1c; }
+  .hb-pc__input:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; box-shadow: 0 0 0 6px var(--ink); }
+  .hb-pc__tin { display: grid; gap: 8px; margin-top: 14px; }
+  .hb-pc__hint { color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+  .hb-pc__card { background: var(--white); border: 1.5px solid var(--ink); padding: 20px; box-shadow: 6px 6px 0 var(--yellow); }
+  .hb-pc__ct { font-weight: 700; font-size: 1.15rem; margin-bottom: 10px; }
+  .hb-pc__lines { display: grid; gap: 8px; }
+  .hb-pc__lines li { padding-inline-start: 16px; position: relative; line-height: 1.45; }
+  .hb-pc__lines li::before { content: ''; position: absolute; inset-inline-start: 0; top: 0.55em; width: 7px; height: 7px; background: var(--ink); }
+  .hb-pc__fix { min-height: 1.4em; font: 500 13px/1.4 var(--f-mono); color: #8a1c1c; }
+</style>
