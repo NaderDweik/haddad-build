@@ -1,4 +1,5 @@
 ---
+import StaffDesk from '../features/staff-desk/Desk.astro';
 import ManageBooking from '../features/manage-booking/Manage.astro';
 import Sessions from '../features/sessions/Sessions.astro';
 import PrivacyCentre from '../features/privacy-centre/PrivacyCentre.astro';
@@ -832,6 +833,7 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
     <PrivacyCentre lang={lang} />
     <Sessions lang={lang} />
     <ManageBooking lang={lang} />
+    <StaffDesk lang={lang} />
     <section class="hb-view hb-404" data-view="notfound" aria-labelledby="hb-h-404" hidden>
       <div class="hb-wrap">
         <p class="hb-label" data-rise style="--i:0">{t.notFound.code}</p>
@@ -1836,7 +1838,7 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
     /* ── router ── */
     const views = $$('[data-view]');
     const navLinks = $$<HTMLAnchorElement>('[data-navlink]');
-    const routes = ['home', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'payments', 'glossary', 'snags', 'warranty', 'share', 'style', 'comfort', 'offline', 'privacy', 'sessions', 'manage'];
+    const routes = ['home', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'payments', 'glossary', 'snags', 'warranty', 'share', 'style', 'comfort', 'offline', 'privacy', 'sessions', 'manage', 'desk'];
     const plan = $('[data-plan]');
     let current = '';
 
