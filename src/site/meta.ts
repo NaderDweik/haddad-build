@@ -53,6 +53,7 @@ export const meta: DemoMeta = {
       'Reminders for the team to send, written in each guest\'s language',
       'Guest cards for the team with history and notes',
       'An activity log of every change at the staff desk',
+      'Reports for the team with a spreadsheet download',
     ],
     ar: [
       'حاسبة تسعير فورية بنطاق سعر مباشر بالدينار',
@@ -89,6 +90,7 @@ export const meta: DemoMeta = {
       'رسائل تذكير جاهزة للإرسال بلغة كل ضيف',
       'بطاقات الضيوف للفريق مع السجل والملاحظات',
       'سجل لكل تغيير يتم من مكتب الفريق',
+      'تقارير للفريق مع تنزيل جدول بيانات',
     ],
   },
   views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'payments', 'glossary', 'snags', 'warranty', 'share', 'style', 'comfort', 'offline', 'privacy', 'sessions', 'manage', 'desk'],
