@@ -34,6 +34,7 @@ export const meta: DemoMeta = {
       'Style quiz that matches you to projects',
       'Compare saved estimates side by side',
       'Room planner drawn to scale, drag or use keys',
+      'Permit checklist by kind of work, saved',
     ],
     ar: [
       'حاسبة تسعير فورية بنطاق سعر مباشر بالدينار',
@@ -51,12 +52,13 @@ export const meta: DemoMeta = {
       'اختبار أسلوب يقترح مشاريع مناسبة',
       'مقارنة التقديرات المحفوظة جنباً إلى جنب',
       'مخطط للغرفة بمقياس رسم، بالسحب أو بالمفاتيح',
+      'قائمة تصاريح وأوراق حسب نوع الشغل، تُحفظ',
     ],
   },
-  views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'style'],
+  views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'style'],
   pages: {
-    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board', 'Timeline', 'Calculator', 'Room planner', 'Style quiz'],
-    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد', 'الجدول الزمني', 'الحاسبة', 'مخطط الغرفة', 'اختبار الأسلوب'],
+    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board', 'Timeline', 'Calculator', 'Room planner', 'Permit guide', 'Style quiz'],
+    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد', 'الجدول الزمني', 'الحاسبة', 'مخطط الغرفة', 'دليل التصاريح', 'اختبار الأسلوب'],
   },
   palette: [
     { name: { en: 'Site ink', ar: 'حبر الموقع' }, hex: '#13233a' },
