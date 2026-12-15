@@ -1,0 +1,106 @@
+// Every string the budget splitter shows. The Arabic object must have the same shape.
+const en = {
+  label: 'Budget splitter',
+  title: 'Budget splitter',
+  intro: 'Enter the total you have for the work, then move the sliders to see how much each trade gets. The amounts always add up to the total.',
+  total: {
+    title: 'Total budget (JOD)',
+    label: 'Total in JOD',
+    hint: 'Whole dinars, from 1,000 to 500,000.',
+    fix: 'Enter a total from 1,000 to 500,000 JOD.',
+    set: 'Set total',
+    useSaved: 'Use my latest saved estimate',
+    none: 'You have no saved estimate yet. Save one from the quote page and it can start this split.',
+    fromSaved: 'Total set to {v} JOD from your saved estimate.',
+  },
+  trades: {
+    title: 'Split by trade',
+    amount: '{v} JOD · {p}%',
+  },
+  names: {
+    demolition: 'Demolition and removal',
+    electrical: 'Electrical',
+    plumbing: 'Plumbing',
+    tiling: 'Tiling',
+    joinery: 'Joinery and fitted units',
+    paint: 'Painting',
+    contingency: 'Contingency',
+  },
+  covers: {
+    demolition: 'Stripping out old tiles, units and walls, and carting the rubble away.',
+    electrical: 'New wiring, sockets, lights and the consumer unit. Done by a licensed electrician.',
+    plumbing: 'Water pipes, drains and fittings. Done by a licensed plumber.',
+    tiling: 'Floor and wall tiles, with adhesive and grout.',
+    joinery: 'Kitchen units, wardrobes, doors and other fitted woodwork.',
+    paint: 'Preparing, filling and painting walls and ceilings.',
+    contingency: 'Kept for surprises, such as damp, old pipes or a wall that is not square.',
+  },
+  summary: {
+    title: 'Summary',
+    line: '{total} JOD across {n} trades. Each slider is a share of the total, and the shares add up to 100%.',
+    changed: '{name} is now {p}%, {v} JOD. The other trades share the rest.',
+    reset: 'Shares reset to the typical split.',
+  },
+  warn: {
+    low: 'Contingency is under 5%. Older buildings often hide surprises, so consider keeping more.',
+    safety: 'Do not cut the money for electrical and plumbing work. It must be done by licensed trades.',
+  },
+  reset: 'Reset to the typical split',
+  note: 'These shares are a starting point, not a quote. Ask each trade for a written price, and read the breakdown before you sign.',
+  open: 'Split a budget by trade',
+  footer: 'Budget splitter',
+};
+
+const ar: typeof en = {
+  label: 'موزّع الميزانية',
+  title: 'موزّع الميزانية',
+  intro: 'أدخل المبلغ الكلي المتاح للشغل، ثم حرّك المنزلقات لترى نصيب كل مهنة. المبالغ تبقى مساوية للمجموع دائماً.',
+  total: {
+    title: 'الميزانية الكلية (د.أ)',
+    label: 'المجموع بالدينار',
+    hint: 'دنانير صحيحة، من 1,000 إلى 500,000.',
+    fix: 'أدخل مبلغاً من 1,000 إلى 500,000 دينار.',
+    set: 'اضبط المجموع',
+    useSaved: 'استخدم آخر تقدير محفوظ',
+    none: 'ليس لديك تقدير محفوظ بعد. احفظ تقديراً من صفحة التسعير، ويمكن أن يبدأ منه هذا التقسيم.',
+    fromSaved: 'ضُبط المجموع على {v} د.أ من تقديرك المحفوظ.',
+  },
+  trades: {
+    title: 'التقسيم حسب المهنة',
+    amount: '{v} د.أ · {p}%',
+  },
+  names: {
+    demolition: 'الهدم والإزالة',
+    electrical: 'الكهرباء',
+    plumbing: 'السباكة',
+    tiling: 'تبليط',
+    joinery: 'النجارة والوحدات المركّبة',
+    paint: 'الدهان',
+    contingency: 'احتياطي للطوارئ',
+  },
+  covers: {
+    demolition: 'إزالة البلاط والوحدات القديمة والجدران القديمة، ونقل الأنقاض.',
+    electrical: 'أسلاك جديدة ومقابس وإنارة ولوحة التوزيع. يقوم بها كهربائي مرخّص.',
+    plumbing: 'مواسير المياه والتصريف والتركيبات. يقوم بها سبّاك مرخّص.',
+    tiling: 'بلاط الأرضيات والجدران، مع اللاصق والفواصل.',
+    joinery: 'وحدات المطبخ والخزائن والأبواب وغيرها من النجارة المركّبة.',
+    paint: 'تجهيز الجدران والأسقف وتعبئتها ودهانها.',
+    contingency: 'يُحتفظ به للمفاجآت، مثل الرطوبة أو المواسير القديمة أو جدار غير متعامد.',
+  },
+  summary: {
+    title: 'الملخص',
+    line: '{total} د.أ على {n} مهنًا. كل منزلق نسبة من المجموع، والنسب تساوي 100% معاً.',
+    changed: 'أصبح نصيب {name} {p}% أي {v} د.أ. تتقاسم المهن الأخرى الباقي.',
+    reset: 'أُعيد التقسيم إلى النسب المعتادة.',
+  },
+  warn: {
+    low: 'الاحتياطي أقل من 5%. المباني القديمة تخفي مفاجآت كثيرة، فكّر في رفعه.',
+    safety: 'لا تخفّض المال المخصص للكهرباء والسباكة. يجب أن تقوم بهما مهن مرخّصة.',
+  },
+  reset: 'أعد التقسيم المعتاد',
+  note: 'هذه النسب نقطة بداية وليست عرض سعر. اطلب من كل مهنة سعراً مكتوباً، واقرأ التفصيل قبل أن توقّع.',
+  open: 'وزّع الميزانية حسب المهنة',
+  footer: 'موزّع الميزانية',
+};
+
+export { en, ar };

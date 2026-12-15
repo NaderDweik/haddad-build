@@ -1,0 +1,199 @@
+---
+// Budget splitter: one total, split by trade with sliders. Rules in logic.ts, wording in strings.ts.
+import { trades, defaultShares, limits } from './logic';
+import { en, ar } from './strings';
+
+interface Props { lang: 'en' | 'ar' }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const locale = lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB';
+const startTotal = 30000;
+---
+
+<header class="hb-pagehead">
+  <div class="hb-wrap">
+    <p class="hb-label" data-rise style="--i:0">{s.label}</p>
+    <h1 class="hb-h1" id="hb-h-split" tabindex="-1" data-rise style="--i:1">{s.title}</h1>
+    <p class="hb-pagehead__intro" data-rise style="--i:2">{s.intro}</p>
+  </div>
+</header>
+
+<div class="hb-wrap hb-bs" data-bs data-lang={lang} data-locale={locale} data-rise style="--i:3">
+  <form class="hb-bs__form" data-bs-form novalidate>
+    <div class="hb-bs__f">
+      <label class="hb-bs__lbl" for="hb-bs-total">{s.total.label}</label>
+      <input class="hb-bs__input" id="hb-bs-total" type="text" inputmode="numeric" autocomplete="off" value={String(startTotal)} data-bs-total aria-describedby="hb-bs-hint hb-bs-fix" />
+    </div>
+    <p class="hb-bs__hint" id="hb-bs-hint">{s.total.hint}</p>
+    <p class="hb-bs__fix" id="hb-bs-fix" data-bs-fix aria-live="polite"></p>
+    <div class="hb-bs__acts">
+      <button type="submit" class="hb-btn hb-btn--line">{s.total.set}</button>
+      <button type="button" class="hb-chip" data-bs-saved>{s.total.useSaved}</button>
+      <button type="button" class="hb-chip" data-bs-reset>{s.reset}</button>
+    </div>
+    <p class="hb-bs__hint" data-bs-none hidden>{s.total.none}</p>
+  </form>
+
+  <div class="hb-bs__warn" data-bs-low hidden>{s.warn.low}</div>
+  <p class="hb-bs__warn">{s.warn.safety}</p>
+
+  <section aria-labelledby="hb-bs-trades" class="hb-bs__sec">
+    <h2 class="hb-bs__h" id="hb-bs-trades">{s.trades.title}</h2>
+    <p class="hb-bs__sum" data-bs-summary></p>
+    <ol class="hb-bs__list">
+      {trades.map((t) => (
+        <li class="hb-bs__row">
+          <div class="hb-bs__top">
+            <label class="hb-bs__name" for={`hb-bs-${t}`}>{s.names[t]}</label>
+            <span class="hb-bs__amt" data-bs-amt={t}></span>
+          </div>
+          <input class="hb-bs__range" id={`hb-bs-${t}`} type="range" min="0" max="100" step="1" value={String(defaultShares[t])} data-bs-share={t} aria-describedby={`hb-bs-c-${t}`} />
+          <span class="hb-bs__track" aria-hidden="true"><span data-bs-bar={t}></span></span>
+          <p class="hb-bs__cov" id={`hb-bs-c-${t}`}>{s.covers[t]}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="hb-bs__status" data-bs-status aria-live="polite"></p>
+  </section>
+
+  <p class="hb-bs__note">{s.note}</p>
+</div>
+
+<style is:global>
+  .hb-bs { padding-block: clamp(8px, 2vw, 16px) clamp(48px, 7vw, 88px); display: grid; gap: 28px; max-width: 920px; }
+  .hb-bs__form { display: grid; gap: 12px; max-width: 460px; margin: 0; }
+  .hb-bs__f { display: grid; gap: 6px; min-width: 0; }
+  .hb-bs__lbl { font: 500 12px/1.3 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .hb-bs__input {
+    width: 100%; min-height: 44px; padding: 10px 12px; font: 500 18px/1.2 var(--f-mono); color: var(--ink);
+    background: var(--white); border: 1.5px solid var(--ink); border-radius: 0;
+  }
+  .hb-bs__input[aria-invalid='true'] { border-color: #8a1c1c; box-shadow: inset 0 0 0 1px #8a1c1c; }
+  .hb-bs__input:focus-visible, .hb-bs .hb-chip:focus-visible, .hb-bs .hb-btn:focus-visible, .hb-bs__range:focus-visible {
+    outline: 3px solid var(--yellow); outline-offset: 3px; box-shadow: 0 0 0 6px var(--ink);
+  }
+  .hb-bs__hint { color: var(--muted); font-size: 0.9rem; line-height: 1.5; margin: 0; }
+  .hb-bs__hint[hidden] { display: none; }
+  .hb-bs__fix { min-height: 1.4em; font: 500 13px/1.4 var(--f-mono); color: #8a1c1c; margin: 0; }
+  .hb-bs__acts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .hb-bs__warn { border-inline-start: 4px solid var(--yellow); background: var(--yellow-soft); color: var(--ink); padding: 14px 18px; margin: 0; line-height: 1.6; }
+  .hb-bs__warn[hidden] { display: none; }
+  .hb-bs__sec { display: grid; gap: 14px; }
+  .hb-bs__h { font-weight: 700; font-size: 1.3rem; margin: 0; }
+  .hb-bs__sum { font: 500 13px/1.5 var(--f-mono); color: var(--text-2); margin: 0; }
+  .hb-bs__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .hb-bs__row { display: grid; gap: 6px; padding: 16px; background: var(--white); border: 1.5px solid var(--ink); }
+  .hb-bs__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; }
+  .hb-bs__name { font-weight: 700; color: var(--ink); }
+  .hb-bs__amt { font: 600 14px/1.3 var(--f-mono); color: var(--ink); unicode-bidi: isolate; }
+  .hb-bs__range { width: 100%; height: 44px; margin: 0; accent-color: var(--solid); }
+  .hb-bs__track { display: block; height: 8px; background: var(--paper); border: 1px solid var(--ink); }
+  .hb-bs__track > span { display: block; height: 100%; width: 0; background: var(--blue); transition: width 0.2s var(--ease); }
+  .hb-bs__cov { color: var(--muted); font-size: 0.92rem; line-height: 1.5; margin: 0; }
+  .hb-bs__status { min-height: 1.5em; font: 500 13px/1.4 var(--f-mono); color: var(--ink); margin: 0; }
+  .hb-bs__note { color: var(--muted); font-size: 0.92rem; line-height: 1.6; max-width: 64ch; margin: 0; }
+  @media (prefers-reduced-motion: reduce) { .hb-bs__track > span { transition: none; } }
+</style>
+
+<script>
+  import { defaultShares, fill, lowContingency, parseTotal, setShare, split, trades, type Shares, type Trade } from './logic';
+  import { en, ar } from './strings';
+  import { loadEstimates } from '../../site/estimates';
+
+  const root = document.querySelector<HTMLElement>('[data-bs]');
+  if (root) {
+    const s = root.dataset.lang === 'ar' ? ar : en;
+    const locale = root.dataset.locale ?? 'en-GB';
+    const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const form = q<HTMLFormElement>('[data-bs-form]');
+    const totalIn = q<HTMLInputElement>('[data-bs-total]');
+    const fixEl = q<HTMLElement>('[data-bs-fix]');
+    const statusEl = q<HTMLElement>('[data-bs-status]');
+    const summaryEl = q<HTMLElement>('[data-bs-summary]');
+    const lowEl = q<HTMLElement>('[data-bs-low]');
+    const noneEl = q<HTMLElement>('[data-bs-none]');
+    const savedBtn = q<HTMLButtonElement>('[data-bs-saved]');
+    const sliders = root.querySelectorAll<HTMLInputElement>('[data-bs-share]');
+
+    const fmt = (n: number) => n.toLocaleString(locale);
+    let total = 30000;
+    let shares: Shares = { ...defaultShares };
+
+    function render() {
+      const amounts = split(total, shares);
+      sliders.forEach((el) => {
+        const t = el.dataset.bsShare as Trade;
+        el.value = String(shares[t]);
+        el.setAttribute('aria-valuetext', `${shares[t]}%`);
+      });
+      trades.forEach((t) => {
+        root!.querySelector<HTMLElement>(`[data-bs-amt="${t}"]`)!.textContent = fill(s.trades.amount, { v: fmt(amounts[t]), p: shares[t] });
+        root!.querySelector<HTMLElement>(`[data-bs-bar="${t}"]`)!.style.width = `${shares[t]}%`;
+      });
+      summaryEl.textContent = fill(s.summary.line, { total: fmt(total), n: trades.length });
+      lowEl.hidden = !lowContingency(shares);
+    }
+
+    sliders.forEach((el) => {
+      const t = el.dataset.bsShare as Trade;
+      el.addEventListener('input', () => {
+        shares = setShare(shares, t, Number(el.value));
+        render();
+      });
+      el.addEventListener('change', () => {
+        const amount = split(total, shares)[t];
+        statusEl.textContent = fill(s.summary.changed, { name: s.names[t], p: shares[t], v: fmt(amount) });
+      });
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const n = parseTotal(totalIn.value);
+      totalIn.setAttribute('aria-invalid', String(n === null));
+      if (n === null) {
+        fixEl.textContent = s.total.fix;
+        return;
+      }
+      fixEl.textContent = '';
+      total = n;
+      statusEl.textContent = '';
+      render();
+    });
+
+    // The newest saved estimate, if any: its total becomes the budget.
+    const latest = (() => {
+      try {
+        const list = loadEstimates();
+        return list.reduce<(typeof list)[number] | null>((best, e) => (!best || e.savedAt > best.savedAt ? e : best), null);
+      } catch {
+        return null;
+      }
+    })();
+    if (!latest) {
+      savedBtn.disabled = true;
+      noneEl.hidden = false;
+    }
+    savedBtn.addEventListener('click', () => {
+      if (!latest) return;
+      const n = parseTotal(String(Math.round(latest.estimate.total)));
+      if (n === null) {
+        fixEl.textContent = s.total.fix;
+        return;
+      }
+      fixEl.textContent = '';
+      total = n;
+      totalIn.value = String(n);
+      totalIn.removeAttribute('aria-invalid');
+      statusEl.textContent = fill(s.total.fromSaved, { v: fmt(n) });
+      render();
+    });
+
+    q<HTMLButtonElement>('[data-bs-reset]').addEventListener('click', () => {
+      shares = { ...defaultShares };
+      statusEl.textContent = s.summary.reset;
+      render();
+    });
+
+    render();
+  }
+</script>
