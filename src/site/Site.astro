@@ -19,6 +19,8 @@ import RoomPlanner from '../features/room-planner/RoomPlanner.astro';
 import PermitGuide from '../features/permit-guide/PermitGuide.astro';
 import BudgetSplitter from '../features/budget-splitter/BudgetSplitter.astro';
 import PaymentSchedule from '../features/payment-schedule/PaymentSchedule.astro';
+import WarrantyTracker from '../features/warranty/WarrantyTracker.astro';
+import { en as wtEn, ar as wtAr } from '../features/warranty/strings';
 import { en as psEn, ar as psAr } from '../features/payment-schedule/strings';
 import Glossary from '../features/glossary/Glossary.astro';
 import { en as glEn, ar as glAr } from '../features/glossary/strings';
@@ -49,6 +51,7 @@ const rp = lang === 'ar' ? rpAr : rpEn;
 const pm = lang === 'ar' ? pmAr : pmEn;
 const bs = lang === 'ar' ? bsAr : bsEn;
 const ps = lang === 'ar' ? psAr : psEn;
+const wt = lang === 'ar' ? wtAr : wtEn;
 const sn = lang === 'ar' ? snAr : snEn;
 const gl = lang === 'ar' ? glAr : glEn;
 const cmpNames = {
@@ -802,7 +805,13 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
 
     <section class="hb-view" data-view="snags" aria-labelledby="hb-h-snag" hidden>
       <SnagList lang={lang} />
+      <p class="hb-tool-link"><a class="hb-textlink" href="#/warranty">
+        {wt.open}
+        <svg class="hb-arrow" width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+      </a></p>
     </section>
+
+    <WarrantyTracker lang={lang} />
 
     <section class="hb-view" data-view="style" aria-labelledby="hb-h-quiz" hidden>
       <StyleQuiz lang={lang} projects={projects} />
@@ -1815,7 +1824,7 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
     /* ── router ── */
     const views = $$('[data-view]');
     const navLinks = $$<HTMLAnchorElement>('[data-navlink]');
-    const routes = ['home', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'payments', 'glossary', 'snags', 'style', 'comfort', 'offline', 'privacy'];
+    const routes = ['home', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'payments', 'glossary', 'snags', 'warranty', 'style', 'comfort', 'offline', 'privacy'];
     const plan = $('[data-plan]');
     let current = '';
 
