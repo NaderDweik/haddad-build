@@ -2,6 +2,8 @@
 
 Kitchens, bathrooms and whole homes, measured twice and built once — since 1998.
 
+**Live demo:** [English](https://naderdweik.github.io/haddad-build/) · [العربية](https://naderdweik.github.io/haddad-build/ar/)
+
 > **Concept project.** Haddad Build is a fictional business, not a real client. This site was designed and built as a portfolio piece by Nibnee.
 
 ![Haddad Build, English version](screenshots/en.webp)
