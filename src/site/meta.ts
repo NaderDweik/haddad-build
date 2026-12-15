@@ -35,6 +35,7 @@ export const meta: DemoMeta = {
       'Compare saved estimates side by side',
       'Room planner drawn to scale, drag or use keys',
       'Permit checklist by kind of work, saved',
+      'Budget split by trade with sliders',
     ],
     ar: [
       'حاسبة تسعير فورية بنطاق سعر مباشر بالدينار',
@@ -53,12 +54,13 @@ export const meta: DemoMeta = {
       'مقارنة التقديرات المحفوظة جنباً إلى جنب',
       'مخطط للغرفة بمقياس رسم، بالسحب أو بالمفاتيح',
       'قائمة تصاريح وأوراق حسب نوع الشغل، تُحفظ',
+      'تقسيم الميزانية على المهن بمنزلقات',
     ],
   },
-  views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'style'],
+  views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'style'],
   pages: {
-    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board', 'Timeline', 'Calculator', 'Room planner', 'Permit guide', 'Style quiz'],
-    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد', 'الجدول الزمني', 'الحاسبة', 'مخطط الغرفة', 'دليل التصاريح', 'اختبار الأسلوب'],
+    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board', 'Timeline', 'Calculator', 'Room planner', 'Permit guide', 'Budget splitter', 'Style quiz'],
+    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد', 'الجدول الزمني', 'الحاسبة', 'مخطط الغرفة', 'دليل التصاريح', 'موزّع الميزانية', 'اختبار الأسلوب'],
   },
   palette: [
     { name: { en: 'Site ink', ar: 'حبر الموقع' }, hex: '#13233a' },
