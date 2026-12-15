@@ -44,6 +44,7 @@ export const meta: DemoMeta = {
       'Payment schedule: a saved estimate in four milestone payments, marked paid, with due and overdue dates',
       'Warranty tracker: each handed-over item with its cover, a countdown and a draft fix request to copy',
       'Share a saved estimate by link, read only, with a side by side comparison',
+      'Site sessions: live places for the next two weeks, from the site\'s own API',
     ],
     ar: [
       'حاسبة تسعير فورية بنطاق سعر مباشر بالدينار',
@@ -71,12 +72,13 @@ export const meta: DemoMeta = {
       'جدول الدفعات: تقدير محفوظ في أربع دفعات على مراحل الشغل، مع تعليم المدفوع والمواعيد والمتأخر',
       'متابعة الضمان: كل بند سُلّم مع مدة تغطيته والعدّاد ومسودة طلب إصلاح تُنسخ',
       'مشاركة تقدير محفوظ برابط للقراءة فقط، مع مقارنة جنباً إلى جنب',
+      'جلسات الموقع: الأماكن المتبقية مباشرةً لأسبوعين قادمين',
     ],
   },
-  views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'payments', 'glossary', 'snags', 'warranty', 'share', 'style', 'comfort', 'offline', 'privacy'],
+  views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'payments', 'glossary', 'snags', 'warranty', 'share', 'style', 'comfort', 'offline', 'privacy', 'sessions'],
   pages: {
-    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board', 'Timeline', 'Calculator', 'Room planner', 'Permit guide', 'Budget splitter', 'Payment schedule', 'Building words', 'Snag list', 'Warranty', 'Share estimate', 'Style quiz', 'Comfort settings', 'Offline app', 'Privacy centre'],
-    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد', 'الجدول الزمني', 'الحاسبة', 'مخطط الغرفة', 'دليل التصاريح', 'موزّع الميزانية', 'جدول الدفعات', 'مفردات البناء', 'قائمة الملاحظات', 'الضمان', 'مشاركة التقدير', 'اختبار الأسلوب', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية'],
+    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board', 'Timeline', 'Calculator', 'Room planner', 'Permit guide', 'Budget splitter', 'Payment schedule', 'Building words', 'Snag list', 'Warranty', 'Share estimate', 'Style quiz', 'Comfort settings', 'Offline app', 'Privacy centre', 'Site sessions'],
+    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد', 'الجدول الزمني', 'الحاسبة', 'مخطط الغرفة', 'دليل التصاريح', 'موزّع الميزانية', 'جدول الدفعات', 'مفردات البناء', 'قائمة الملاحظات', 'الضمان', 'مشاركة التقدير', 'اختبار الأسلوب', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية', 'جلسات الموقع'],
   },
   palette: [
     { name: { en: 'Site ink', ar: 'حبر الموقع' }, hex: '#13233a' },
