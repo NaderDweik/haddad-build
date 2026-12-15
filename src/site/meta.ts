@@ -32,6 +32,7 @@ export const meta: DemoMeta = {
       'Paint and tile calculator with waste',
       'Blueprint dark theme, follows the device',
       'Style quiz that matches you to projects',
+      'Compare saved estimates side by side',
     ],
     ar: [
       'حاسبة تسعير فورية بنطاق سعر مباشر بالدينار',
@@ -47,6 +48,7 @@ export const meta: DemoMeta = {
       'حاسبة للدهان والبلاط مع الهدر',
       'مظهر داكن بطابع المخطط يتبع الجهاز',
       'اختبار أسلوب يقترح مشاريع مناسبة',
+      'مقارنة التقديرات المحفوظة جنباً إلى جنب',
     ],
   },
   views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'style'],
