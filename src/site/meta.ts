@@ -40,6 +40,7 @@ export const meta: DemoMeta = {
       'Handover snag list by room, with photos, saved',
       'Comfort settings: text size, stronger contrast, a plain font and reduced motion',
       'Installable app that opens without a connection',
+      'Privacy centre: see, export, restore or delete everything saved on the device',
     ],
     ar: [
       'حاسبة تسعير فورية بنطاق سعر مباشر بالدينار',
@@ -63,12 +64,13 @@ export const meta: DemoMeta = {
       'قائمة ملاحظات التسليم حسب الغرفة، مع صور، تُحفظ',
       'إعدادات الراحة: حجم النص وتباين أقوى وخط بسيط وحركة أقل',
       'تطبيق قابل للتثبيت يفتح دون إنترنت',
+      'مركز الخصوصية: عرض كل ما حُفظ على الجهاز أو تصديره أو استعادته أو حذفه',
     ],
   },
-  views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'glossary', 'snags', 'style', 'comfort', 'offline'],
+  views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'glossary', 'snags', 'style', 'comfort', 'offline', 'privacy'],
   pages: {
-    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board', 'Timeline', 'Calculator', 'Room planner', 'Permit guide', 'Budget splitter', 'Building words', 'Snag list', 'Style quiz', 'Comfort settings', 'Offline app'],
-    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد', 'الجدول الزمني', 'الحاسبة', 'مخطط الغرفة', 'دليل التصاريح', 'موزّع الميزانية', 'مفردات البناء', 'قائمة الملاحظات', 'اختبار الأسلوب', 'إعدادات الراحة', 'التطبيق دون إنترنت'],
+    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board', 'Timeline', 'Calculator', 'Room planner', 'Permit guide', 'Budget splitter', 'Building words', 'Snag list', 'Style quiz', 'Comfort settings', 'Offline app', 'Privacy centre'],
+    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد', 'الجدول الزمني', 'الحاسبة', 'مخطط الغرفة', 'دليل التصاريح', 'موزّع الميزانية', 'مفردات البناء', 'قائمة الملاحظات', 'اختبار الأسلوب', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية'],
   },
   palette: [
     { name: { en: 'Site ink', ar: 'حبر الموقع' }, hex: '#13233a' },

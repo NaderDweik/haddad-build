@@ -1,4 +1,5 @@
 ---
+import PrivacyCentre from '../features/privacy-centre/PrivacyCentre.astro';
 import OfflineApp from '../features/offline-app/OfflineApp.astro';
 import SiteTools from '../features/site-tools/SiteTools.astro';
 import ComfortSettings from '../features/comfort-settings/ComfortSettings.astro';
@@ -800,6 +801,7 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
 
     <ComfortSettings lang={lang} />
     <OfflineApp lang={lang} />
+    <PrivacyCentre lang={lang} />
     <section class="hb-view hb-404" data-view="notfound" aria-labelledby="hb-h-404" hidden>
       <div class="hb-wrap">
         <p class="hb-label" data-rise style="--i:0">{t.notFound.code}</p>
@@ -1804,7 +1806,7 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
     /* ── router ── */
     const views = $$('[data-view]');
     const navLinks = $$<HTMLAnchorElement>('[data-navlink]');
-    const routes = ['home', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'glossary', 'snags', 'style', 'comfort', 'offline'];
+    const routes = ['home', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'glossary', 'snags', 'style', 'comfort', 'offline', 'privacy'];
     const plan = $('[data-plan]');
     let current = '';
 
