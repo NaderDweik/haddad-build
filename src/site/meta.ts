@@ -30,6 +30,7 @@ export const meta: DemoMeta = {
       'Material mood board, saved on this device',
       'Renovation timeline, week by week',
       'Paint and tile calculator with waste',
+      'Blueprint dark theme, follows the device',
     ],
     ar: [
       'حاسبة تسعير فورية بنطاق سعر مباشر بالدينار',
@@ -43,6 +44,7 @@ export const meta: DemoMeta = {
       'لوحة مواد تُحفظ على هذا الجهاز',
       'جدول زمني للترميم أسبوعاً بأسبوع',
       'حاسبة للدهان والبلاط مع الهدر',
+      'مظهر داكن بطابع المخطط يتبع الجهاز',
     ],
   },
   views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator'],
