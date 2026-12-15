@@ -1,0 +1,298 @@
+---
+// Art-directed interior illustration. mode="before" = rough pencil survey sketch,
+// mode="after" = finished, coloured interior. Same 400x280 frame so the slider lines up.
+import type { ProjectType } from './pricing';
+import type { Tint, Content } from './content';
+import Photo from '../Photo.astro';
+import { photosFor } from '../photo';
+
+interface Props {
+  kind: ProjectType;
+  /** project id (e.g. dabouq-kitchen); selects the real photo `<mode>-<id>` from photos.json */
+  id?: string;
+  lang?: 'en' | 'ar';
+  mode: 'before' | 'after';
+  tint: Tint;
+  uid: string;
+  label: string;
+  notes: Content['projects']['sketch'];
+}
+const { kind, id, lang = 'en', mode, tint, uid, label, notes: n } = Astro.props;
+const photo = id ? photosFor('haddad-build')[`${mode}-${id}`] : undefined;
+
+const tints: Record<Tint, { main: string; dark: string; soft: string }> = {
+  navy: { main: '#24426b', dark: '#13233a', soft: '#5b7aa3' },
+  sage: { main: '#7f9c86', dark: '#566f5c', soft: '#b3c6b5' },
+  oak: { main: '#c4925c', dark: '#94673a', soft: '#e0bd92' },
+  clay: { main: '#c76c4b', dark: '#984a30', soft: '#e7a585' },
+};
+const c = tints[tint];
+const ink = '#13233a';
+const yellow = '#f5b700';
+const wall = '#f3f1ea';
+const floor = '#d8d2c5';
+const glass = '#d4e1ef';
+const pencil = '#4f5868';
+const markup = '#2b5ea7';
+const after = mode === 'after';
+const rough = `url(#${uid}-rough)`;
+---
+{photo ? (
+<Photo p={photo} lang={lang} ar={10 / 7} width={640} sizes="(min-width: 900px) 50vw, 100vw" />
+) : (
+<svg viewBox="0 0 400 280" role={label ? 'img' : undefined} aria-label={label || undefined} aria-hidden={label ? undefined : 'true'} preserveAspectRatio="xMidYMid slice" class="hb-int" direction="ltr">
+  <defs>
+    <pattern id={`${uid}-grid`} width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M10 0H0V10" fill="none" stroke="#c9d3df" stroke-width="0.5" />
+    </pattern>
+    <pattern id={`${uid}-sub`} width="20" height="10" patternUnits="userSpaceOnUse">
+      <rect width="20" height="10" fill="#fbfaf6" />
+      <path d="M0 0.5H20M0 5.5H20M10 0.5V5.5M0 5.5V10M20 5.5V10" stroke="#d9d4ca" stroke-width="0.8" fill="none" />
+    </pattern>
+    <pattern id={`${uid}-big`} width="40" height="40" patternUnits="userSpaceOnUse">
+      <rect width="40" height="40" fill="#ece9e1" />
+      <path d="M0 0.5H40M0.5 0V40" stroke="#d6d1c6" stroke-width="1" fill="none" />
+    </pattern>
+    <pattern id={`${uid}-plank`} width="60" height="12" patternUnits="userSpaceOnUse">
+      <rect width="60" height="12" fill={floor} />
+      <path d="M0 0.5H60M30 0V12" stroke="#c6bfb0" stroke-width="1" />
+    </pattern>
+    <filter id={`${uid}-rough`} x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" />
+      <feDisplacementMap in="SourceGraphic" scale="3.2" />
+    </filter>
+  </defs>
+
+  {after ? (
+    <g>
+      <rect width="400" height="280" fill={wall} />
+      <rect y="222" width="400" height="58" fill={`url(#${uid}-plank)`} />
+      <path d="M0 222H400" stroke={ink} stroke-width="1.5" />
+    </g>
+  ) : (
+    <g>
+      <rect width="400" height="280" fill="#f6f6f2" />
+      <rect width="400" height="280" fill={`url(#${uid}-grid)`} />
+    </g>
+  )}
+
+  {/* ───────────── KITCHEN ───────────── */}
+  {kind === 'kitchen' && after && (
+    <g>
+      <rect x="150" y="34" width="100" height="74" fill={glass} stroke={ink} stroke-width="3" />
+      <path d="M200 34V108M150 70H250" stroke={ink} stroke-width="2" />
+      <path d="M160 100 182 78 196 92 214 70 240 100Z" fill="#b9cbe0" />
+      <rect x="20" y="28" width="116" height="66" fill={c.main} />
+      <rect x="264" y="28" width="116" height="66" fill={c.main} />
+      <path d="M78 28V94M322 28V94" stroke={c.dark} stroke-width="1.5" />
+      <path d="M70 84H74M82 84H86M314 84H318M326 84H330" stroke={yellow} stroke-width="2.5" stroke-linecap="round" />
+      <rect x="20" y="118" width="360" height="34" fill={`url(#${uid}-sub)`} />
+      <rect x="14" y="150" width="372" height="8" fill="#e9e4da" stroke={ink} stroke-width="1.5" />
+      <rect x="20" y="158" width="360" height="64" fill={c.main} />
+      <path d="M80 158V222M140 158V222M260 158V222M320 158V222" stroke={c.dark} stroke-width="1.5" />
+      <rect x="146" y="164" width="108" height="52" fill={ink} />
+      <rect x="156" y="176" width="88" height="30" rx="2" fill="#2d3e57" />
+      <path d="M156 170H244" stroke={yellow} stroke-width="2" />
+      <path d="M200 150V132a10 10 0 0 1 10-10h6" fill="none" stroke={ink} stroke-width="3" stroke-linecap="round" />
+      <circle cx="52" cy="141" r="6" fill={yellow} /><circle cx="63" cy="143" r="5.5" fill={yellow} /><circle cx="58" cy="135" r="5" fill="#ffd34d" />
+      <path d="M340 150v-20h12v20" fill="#7f9c86" /><path d="M346 130c-8-10-2-18 0-22 2 4 8 12 0 22Z" fill="#566f5c" />
+      <path d="M130 0V176M270 0V176" stroke={ink} stroke-width="1.2" />
+      <path d="M118 188h24l-6-12h-12Z" fill={yellow} stroke={ink} stroke-width="1.5" />
+      <path d="M258 188h24l-6-12h-12Z" fill={yellow} stroke={ink} stroke-width="1.5" />
+      <ellipse cx="130" cy="196" rx="30" ry="5" fill={yellow} opacity="0.18" />
+      <ellipse cx="270" cy="196" rx="30" ry="5" fill={yellow} opacity="0.18" />
+      <rect x="90" y="204" width="220" height="10" fill="#e9e4da" stroke={ink} stroke-width="1.5" />
+      <rect x="96" y="214" width="208" height="50" fill={c.dark} />
+      <path d="M148 214V264M200 214V264M252 214V264" stroke={ink} stroke-width="1" opacity="0.5" />
+      <path d="M60 210v62M84 210v62M56 210h32" stroke={ink} stroke-width="3" stroke-linecap="round" />
+      <path d="M316 210v62M340 210v62M312 210h32" stroke={ink} stroke-width="3" stroke-linecap="round" />
+    </g>
+  )}
+  {kind === 'kitchen' && !after && (
+    <g fill="none" stroke={pencil} stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" filter={rough}>
+      <path d="M0 222H400" />
+      <rect x="166" y="44" width="68" height="56" />
+      <path d="M200 44V100M166 72H234" />
+      <rect x="24" y="34" width="100" height="58" /><path d="M74 34V92" />
+      <path d="M276 34h100v58H276Z" /><path d="M326 34 320 94" />
+      <path d="M24 152h352M24 160h352V220H24Z" />
+      <path d="M84 160v60M144 160v60M204 160v60M264 160v60M324 160v60" />
+      <path d="M144 160 120 214" stroke-dasharray="4 4" />
+      <path d="M30 118 60 126 50 140M300 120l14 18 22-6" />
+      <path d="M200 0v20" /><circle cx="200" cy="26" r="6" />
+      <path d="M246 112c10 6 4 14 14 18s0 14 12 20" stroke-dasharray="2 3" />
+      <path d="M40 228h30l-4 30H44Z" /><path d="M300 236c20-6 40-4 60 4" />
+      <path d="M180 120q20 -10 40 0q-20 10 -40 0" opacity="0.6" />
+    </g>
+  )}
+  {kind === 'kitchen' && !after && (
+    <g font-family="'JetBrains Mono', 'IBM Plex Sans Arabic', monospace" font-size="9" fill={markup}>
+      <circle cx="140" cy="186" r="20" fill="none" stroke={markup} stroke-width="1.2" stroke-dasharray="3 3" />
+      <text x="96" y="248">{n.doorOff}</text>
+      <path d="M262 130h40" stroke={markup} stroke-width="1" /><text x="306" y="133">{n.damp}</text>
+      <text x="208" y="20">{n.bulb}</text>
+      <text x="16" y="14">{n.existing}</text>
+    </g>
+  )}
+
+  {/* ───────────── BATHROOM ───────────── */}
+  {kind === 'bath' && after && (
+    <g>
+      <rect x="0" y="0" width="400" height="222" fill={`url(#${uid}-big)`} />
+      <rect x="0" y="120" width="250" height="102" fill={c.soft} opacity="0.55" />
+      <rect x="262" y="20" width="118" height="202" fill="#e3ecf4" opacity="0.6" stroke={ink} stroke-width="2" />
+      <path d="M262 20V222" stroke={ink} stroke-width="3" />
+      <path d="M300 30h40v6" fill="none" stroke={ink} stroke-width="3" stroke-linecap="round" />
+      <rect x="326" y="36" width="28" height="5" rx="2" fill={ink} />
+      <path d="M332 48v40M340 48v48M348 48v36" stroke="#9fb6cf" stroke-width="1.5" stroke-dasharray="3 5" />
+      <path d="M278 214h86" stroke={yellow} stroke-width="3" />
+      <rect x="350" y="120" width="22" height="34" rx="3" fill={c.main} />
+      <circle cx="120" cy="80" r="40" fill={glass} stroke={ink} stroke-width="3" />
+      <circle cx="120" cy="80" r="46" fill="none" stroke={yellow} stroke-width="2" opacity="0.8" />
+      <path d="M100 60 116 52M98 74l26-16" stroke="#fff" stroke-width="3" stroke-linecap="round" />
+      <rect x="62" y="142" width="116" height="10" fill="#f8f6f1" stroke={ink} stroke-width="1.5" />
+      <ellipse cx="120" cy="142" rx="30" ry="4" fill="#e6eaee" stroke={ink} stroke-width="1.2" />
+      <path d="M120 138v-10h8" fill="none" stroke={ink} stroke-width="2.5" stroke-linecap="round" />
+      <rect x="66" y="152" width="108" height="34" fill={c.main} />
+      <path d="M120 152V186" stroke={c.dark} stroke-width="1.5" />
+      <path d="M108 168h6M126 168h6" stroke={yellow} stroke-width="2.5" stroke-linecap="round" />
+      <path d="M196 150h40v24c0 12-8 20-22 20h-4c-10 0-14-8-14-16Z" fill="#fbfaf6" stroke={ink} stroke-width="2" />
+      <rect x="200" y="116" width="32" height="30" rx="3" fill="#fbfaf6" stroke={ink} stroke-width="1.5" />
+      <path d="M210 104c0-8 12-8 12 0" fill="none" stroke={ink} stroke-width="2" />
+      <path d="M30 222v-26h18v26" fill="#7f9c86" /><path d="M39 196c-12-12-4-26 0-30 4 6 12 18 0 30Z" fill="#566f5c" />
+      <rect x="0" y="222" width="400" height="58" fill={`url(#${uid}-big)`} />
+    </g>
+  )}
+  {kind === 'bath' && !after && (
+    <g fill="none" stroke={pencil} stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" filter={rough}>
+      <path d="M0 222H400" />
+      <path d="M0 110H400" stroke-dasharray="6 4" />
+      <path d="M0 60H400M0 160H400M60 110v112M140 110v112M220 110v112" opacity="0.45" />
+      <rect x="96" y="44" width="48" height="56" />
+      <path d="M100 150h40l-6 12h-28Z" /><path d="M112 162h16v58h-16" />
+      <path d="M220 150h170v58c0 10-10 14-20 14H240c-10 0-20-4-20-14Z" />
+      <path d="M230 30h150" /><path d="M240 30c10 40-6 80 10 118M270 30c4 40 14 80 4 118" />
+      <path d="M180 0v222" stroke-dasharray="2 4" />
+      <path d="M150 70l10 14-6 10 12 12" />
+      <circle cx="300" cy="80" r="3" /><circle cx="312" cy="92" r="2" /><circle cx="292" cy="98" r="2.5" />
+      <circle cx="40" cy="190" r="12" /><path d="M28 190h24" />
+    </g>
+  )}
+  {kind === 'bath' && !after && (
+    <g font-family="'JetBrains Mono', 'IBM Plex Sans Arabic', monospace" font-size="9" fill={markup}>
+      <text x="16" y="14">{n.existing}</text>
+      <path d="M186 60h30" stroke={markup} stroke-width="1" /><text x="190" y="54">{n.pipe}</text>
+      <circle cx="302" cy="90" r="18" fill="none" stroke={markup} stroke-width="1.2" stroke-dasharray="3 3" />
+      <text x="282" y="124">{n.mould}</text>
+      <text x="230" y="244">{n.leak}</text>
+      <text x="140" y="86">{n.cracked}</text>
+    </g>
+  )}
+
+  {/* ───────────── FULL HOME (living room) ───────────── */}
+  {kind === 'home' && after && (
+    <g>
+      <rect x="0" y="0" width="400" height="18" fill="#e9e6de" />
+      <path d="M0 18H400" stroke="#d6d1c6" />
+      <rect x="236" y="38" width="132" height="184" fill={glass} stroke={ink} stroke-width="3" />
+      <path d="M302 38V222" stroke={ink} stroke-width="2" />
+      <path d="M244 160c18-30 34-18 50-40 10 18 24 10 34 30 10-10 22-6 32 4v28H244Z" fill="#b8c9b8" />
+      <circle cx="270" cy="72" r="10" fill={yellow} opacity="0.9" />
+      <rect x="62" y="44" width="110" height="74" fill="#fbfaf6" stroke={ink} stroke-width="2.5" />
+      <rect x="70" y="52" width="94" height="58" fill="#e7eef7" />
+      <path d="M78 100V62h36v38M114 80h40v20M78 80h36" fill="none" stroke="#2b5ea7" stroke-width="1.5" />
+      <path d="M78 106h76M74 106v-4M158 106v-4" stroke="#2b5ea7" stroke-width="0.8" />
+      <path d="M200 222V96" stroke={ink} stroke-width="2.5" />
+      <path d="M184 96h32l-6-22h-20Z" fill={yellow} stroke={ink} stroke-width="1.5" />
+      <path d="M192 222h16" stroke={ink} stroke-width="3" stroke-linecap="round" />
+      <path d="M26 166c0-10 8-16 18-16h120c10 0 18 6 18 16v38H26Z" fill={c.main} />
+      <rect x="20" y="180" width="168" height="34" rx="6" fill={c.main} stroke={c.dark} stroke-width="1.5" />
+      <rect x="40" y="152" width="40" height="30" rx="6" fill={c.soft} />
+      <rect x="128" y="152" width="40" height="30" rx="6" fill={yellow} />
+      <path d="M30 214v8M178 214v8" stroke={ink} stroke-width="3" />
+      <ellipse cx="150" cy="252" rx="140" ry="18" fill="#c9c1ae" />
+      <ellipse cx="150" cy="252" rx="120" ry="12" fill="none" stroke="#f3f1ea" stroke-width="1.5" stroke-dasharray="4 4" />
+      <rect x="96" y="224" width="110" height="8" fill={ink} />
+      <path d="M104 232v18M198 232v18" stroke={ink} stroke-width="3" />
+      <rect x="140" y="214" width="20" height="10" fill="#fbfaf6" stroke={ink} />
+      <path d="M380 222v-40h16v40" fill="#7f9c86" /><path d="M388 182c-16-14-8-36 0-42 8 8 18 26 0 42Z" fill="#566f5c" />
+    </g>
+  )}
+  {kind === 'home' && !after && (
+    <g fill="none" stroke={pencil} stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" filter={rough}>
+      <path d="M0 222H400M0 18H400" />
+      <rect x="250" y="50" width="96" height="100" /><path d="M298 50v100M250 100h96" />
+      <path d="M120 18v20c-6 6 6 10 0 16" /><circle cx="120" cy="60" r="5" />
+      <path d="M40 120h60v18H40ZM50 80h40" stroke-dasharray="4 3" />
+      <path d="M150 222 186 60M214 222 186 60M162 170h40M156 196h50M170 130h28" />
+      <path d="M30 222c0-30 6-50 40-50h60c20 0 30 20 30 50" />
+      <path d="M40 188c20-10 40 4 60-6s40 6 56-2" />
+      <rect x="240" y="196" width="22" height="26" /><rect x="268" y="204" width="22" height="18" />
+      <path d="M300 222l60-40M320 222l50-30" stroke-dasharray="3 4" />
+    </g>
+  )}
+  {kind === 'home' && !after && (
+    <g font-family="'JetBrains Mono', 'IBM Plex Sans Arabic', monospace" font-size="9" fill={markup}>
+      <text x="16" y="12">{n.existing}</text>
+      <text x="130" y="64">{n.wiring}</text>
+      <text x="40" y="112">{n.plaster}</text>
+      <text x="236" y="190">{n.cans}</text>
+      <path d="M250 160h96" stroke={markup} stroke-width="1" />
+      <path d="M250 156v8M346 156v8" stroke={markup} stroke-width="1" />
+      <text x="282" y="174">2.40 m</text>
+    </g>
+  )}
+
+  {/* ───────────── COMMERCIAL (café / shop) ───────────── */}
+  {kind === 'commercial' && after && (
+    <g>
+      <rect x="0" y="0" width="400" height="26" fill={ink} />
+      <path d="M90 26v40M200 26v40M310 26v40" stroke={ink} stroke-width="1.2" />
+      <path d="M78 74h24l-4-8H82Z M188 74h24l-4-8h-16Z M298 74h24l-4-8h-16Z" fill={yellow} stroke={ink} stroke-width="1.2" />
+      <path d="M120 92H370M120 124H370" stroke={c.dark} stroke-width="4" />
+      <g fill={c.main}><rect x="130" y="76" width="12" height="16" rx="2" /><rect x="148" y="72" width="12" height="20" rx="2" /><rect x="166" y="78" width="12" height="14" rx="2" /><rect x="290" y="74" width="14" height="18" rx="2" /><rect x="310" y="78" width="14" height="14" rx="2" /></g>
+      <g fill="#fbfaf6" stroke={ink} stroke-width="1"><rect x="220" y="108" width="14" height="16" /><rect x="238" y="104" width="14" height="20" /><rect x="256" y="110" width="14" height="14" /><rect x="330" y="106" width="16" height="18" /></g>
+      <rect x="24" y="40" width="80" height="58" fill={ink} />
+      <path d="M34 54h40M34 64h56M34 74h30M34 84h48" stroke="#f3f1ea" stroke-width="2" />
+      <circle cx="90" cy="54" r="4" fill={yellow} />
+      <rect x="110" y="150" width="270" height="10" fill="#e9e4da" stroke={ink} stroke-width="1.5" />
+      <rect x="116" y="160" width="258" height="62" fill={c.main} />
+      <path d="M116 176h258M116 192h258M116 208h258" stroke={c.dark} stroke-width="1" />
+      <rect x="240" y="116" width="54" height="34" rx="3" fill="#cfd5dc" stroke={ink} stroke-width="1.5" />
+      <path d="M252 150v-6h8v6M274 150v-6h8v6" stroke={ink} stroke-width="1.5" fill="none" />
+      <circle cx="267" cy="126" r="4" fill={yellow} />
+      <path d="M140 150v-12h14v12" fill="#fbfaf6" stroke={ink} />
+      <path d="M40 222v-58M66 222v-58M34 164h38" stroke={ink} stroke-width="3" stroke-linecap="round" />
+      <path d="M20 222v-24h16v24" fill="#7f9c86" /><path d="M28 198c-14-12-6-30 0-36 6 8 14 22 0 36Z" fill="#566f5c" />
+      <path d="M150 230h36M166 230v42M156 272h20" stroke={ink} stroke-width="3" stroke-linecap="round" />
+      <path d="M300 230h36M316 230v42M306 272h20" stroke={ink} stroke-width="3" stroke-linecap="round" />
+    </g>
+  )}
+  {kind === 'commercial' && !after && (
+    <g fill="none" stroke={pencil} stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" filter={rough}>
+      <path d="M0 222H400M0 26H400" />
+      <path d="M150 34h100" /><path d="M150 40h100" stroke-dasharray="3 4" />
+      <path d="M40 60h140M60 60v-20M160 60v-20" />
+      <path d="M60 60l-8 60M80 60l2 70M110 60l-6 64M140 60l4 58" />
+      <path d="M220 60h150v130H220Z" />
+      <path d="M220 80h150M220 100h150M220 120h150M220 140h150M220 160h150" opacity="0.6" />
+      <rect x="40" y="170" width="50" height="40" /><rect x="70" y="190" width="44" height="32" /><path d="M40 170l50 40M90 170l-50 40" />
+      <path d="M130 240c30-8 60-6 90 4" stroke-dasharray="3 3" />
+    </g>
+  )}
+  {kind === 'commercial' && !after && (
+    <g font-family="'JetBrains Mono', 'IBM Plex Sans Arabic', monospace" font-size="9" fill={markup}>
+      <text x="16" y="17">{n.existing}</text>
+      <text x="152" y="54">{n.tube}</text>
+      <text x="40" y="146">{n.rails}</text>
+      <text x="236" y="210">{n.shutter}</text>
+      <path d="M378 60v130" stroke={markup} stroke-width="1" />
+      <path d="M374 60h8M374 190h8" stroke={markup} stroke-width="1" />
+    </g>
+  )}
+</svg>
+)}
+
+<style>
+  .hb-int { display: block; width: 100%; height: 100%; }
+</style>

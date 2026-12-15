@@ -1,0 +1,2108 @@
+---
+import { content, projectData } from './content';
+import { sizes, rates, projectTypes, finishes, extras as extraKeys, estimate, type ProjectType } from './pricing';
+import Interior from './Interior.astro';
+import HeroPlan from './HeroPlan.astro';
+import Glyph from './Glyph.astro';
+import Logo from './Logo.astro';
+import Saved from './Saved.astro';
+import Photo from '../Photo.astro';
+import { photosFor } from '../photo';
+
+interface Props { lang: 'en' | 'ar' }
+const { lang } = Astro.props;
+const t = content[lang];
+const p = t.projects;
+const ph = photosFor('haddad-build');
+const q = t.quote;
+
+const projects = projectData.map((d) => ({ ...d, ...p.items[d.id as keyof typeof p.items] }));
+const featured = ['dabouq-kitchen', 'khalda-ensuite', 'jubeiha-apartment']
+  .map((id) => projects.find((x) => x.id === id))
+  .filter((x): x is (typeof projects)[number] => Boolean(x));
+const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
+const filterKeys = ['all', ...projectTypes] as const;
+
+const navItems = [
+  { id: 'home', href: '#/', label: t.nav.home, code: '00' },
+  { id: 'projects', href: '#/projects', label: t.nav.projects, code: '01' },
+  { id: 'services', href: '#/services', label: t.nav.services, code: '02' },
+];
+
+// initial estimator state (mirrors the client defaults)
+const init = { type: 'kitchen' as ProjectType, area: sizes.kitchen.def, finish: 'premium' as const, extras: ['demo' as const] };
+const est0 = estimate(init.type, init.area, init.finish, [...init.extras]);
+const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min)) * 100).toFixed(2)}%`;
+---
+
+<div class="hb" data-hb data-lang={lang}>
+  <a class="hb-skip" href="#hb-main">{t.skip}</a>
+
+  <div class="hb-top">
+    <div class="hb-wrap hb-top__in">
+      <span class="hb-top__note"><span class="hb-top__sq" aria-hidden="true"></span>{t.topbar.note}</span>
+      <span class="hb-top__r">
+        <span class="hb-top__hours">{t.topbar.hours}</span>
+        <a href="#" data-contact="call"><bdi dir="ltr">{t.topbar.phone}</bdi></a>
+      </span>
+    </div>
+  </div>
+
+  <header class="hb-head" data-head>
+    <div class="hb-wrap hb-head__in">
+      <a class="hb-logo" href="#/" data-close-menu>
+        <Logo lang={lang} />
+      </a>
+
+      <nav class="hb-nav" id="hb-nav" aria-label={t.nav.label}>
+        <ul class="hb-nav__list">
+          {navItems.map((n) => (
+            <li>
+              <a class="hb-nav__a" href={n.href} data-navlink={n.id} data-close-menu>
+                <span class="hb-nav__code" aria-hidden="true">{n.code}</span>
+                <span>{n.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a class="hb-btn hb-btn--yellow hb-nav__cta" href="#/quote" data-navlink="quote" data-close-menu>
+          <span>{t.nav.quote}</span>
+          <svg class="hb-arrow" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+        </a>
+        <p class="hb-nav__meta">
+          <span>{t.topbar.hours}</span>
+          <a href="#" data-contact="call"><bdi dir="ltr">{t.topbar.phone}</bdi></a>
+        </p>
+      </nav>
+
+      <button class="hb-menu" type="button" aria-expanded="false" aria-controls="hb-nav" data-menu-btn>
+        <span class="hb-menu__bars" aria-hidden="true"><span></span><span></span></span>
+        <span class="hb-menu__label" data-menu-label>{t.nav.menu}</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="hb-main" tabindex="-1">
+    <!-- ═══════════════════════ HOME ═══════════════════════ -->
+    <section class="hb-view is-enter" data-view="home" aria-labelledby="hb-h-home">
+      <div class="hb-hero">
+        <div class="hb-wrap hb-hero__grid">
+          <div class="hb-hero__copy">
+            <p class="hb-kicker" data-rise style="--i:0"><span class="hb-kicker__sq" aria-hidden="true"></span>{t.home.eyebrow}</p>
+            <h1 class="hb-hero__title" id="hb-h-home" data-rise style="--i:1">
+              <span class="hb-hero__l1">{t.home.title[0]}</span>
+              <span class="hb-hero__l2">{t.home.title[1]}</span>
+            </h1>
+            <div class="hb-dimrule" aria-hidden="true" data-rise style="--i:2"><span>± 2 mm</span></div>
+            <p class="hb-hero__lede" data-rise style="--i:2">{t.home.lede}</p>
+            <div class="hb-actions" data-rise style="--i:3">
+              <a class="hb-btn hb-btn--ink" href="#/quote">
+                <span>{t.home.ctaPrimary}</span>
+                <svg class="hb-arrow" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+              </a>
+              <a class="hb-btn hb-btn--line" href="#/projects">{t.home.ctaSecondary}</a>
+            </div>
+            <ul class="hb-trust" data-rise style="--i:4">
+              {t.home.trust.map((x) => <li>{x}</li>)}
+            </ul>
+          </div>
+
+          <figure class="hb-sheet is-drawing" data-plan data-rise style="--i:1">
+            <span class="hb-sheet__tag" aria-hidden="true">{t.home.drawing.dwg}</span>
+            <div class="hb-sheet__draw">
+              {ph.hero ? (
+                <div class="hb-sheet__photo">
+                  <Photo p={ph.hero} lang={lang} ar={4 / 3} width={640} sizes="(min-width: 900px) 44vw, 100vw" priority />
+                </div>
+              ) : (
+                <HeroPlan d={t.home.drawing} />
+              )}
+            </div>
+            <figcaption class="hb-tblock">
+              <span class="hb-tblock__cell hb-tblock__cell--wide"><small>PROJECT</small>{t.home.drawing.project}</span>
+              <span class="hb-tblock__cell"><small>DWG</small>{t.home.drawing.dwg}</span>
+              <span class="hb-tblock__cell"><small>SCALE</small>{t.home.drawing.scale}</span>
+              <span class="hb-tblock__cell"><small>DATE</small>{t.home.drawing.date}</span>
+              <span class="hb-tblock__cell hb-tblock__legend"><i aria-hidden="true"></i>{t.home.drawing.newWork}</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="hb-tape" aria-hidden="true">
+        <div class="hb-tape__track">
+          {[0, 1].map(() => (
+            <span class="hb-tape__set">
+              {t.home.ticker.map((x) => <span class="hb-tape__item">{x}<i></i></span>)}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <!-- services -->
+      <section class="hb-sec" aria-labelledby="hb-h-svc">
+        <div class="hb-wrap">
+          <header class="hb-sechead">
+            <p class="hb-label">{t.home.services.label}</p>
+            <h2 class="hb-h2" id="hb-h-svc">{t.home.services.title}</h2>
+            <p class="hb-sechead__intro">{t.home.services.intro}</p>
+          </header>
+          <ol class="hb-svc">
+            {t.services.items.map((s) => (
+              <li>
+                <a class="hb-svc__row" href="#/services">
+                  <span class="hb-svc__code">{s.code}</span>
+                  <span class="hb-svc__glyph"><Glyph kind={s.id as ProjectType} size={52} /></span>
+                  <span class="hb-svc__title">{s.title}</span>
+                  <span class="hb-svc__text">{s.text}</span>
+                  <span class="hb-svc__price">
+                    <small>{t.home.services.from}</small>
+                    <strong>{s.from}</strong>
+                    <small>JOD {t.home.services.perM2}</small>
+                  </span>
+                  <svg class="hb-arrow hb-svc__arrow" width="22" height="22" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+                </a>
+              </li>
+            ))}
+          </ol>
+          <a class="hb-textlink" href="#/services">
+            {t.home.services.more}
+            <svg class="hb-arrow" width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+          </a>
+        </div>
+      </section>
+
+      <!-- process -->
+      <section class="hb-sec hb-sec--paper" aria-labelledby="hb-h-proc">
+        <div class="hb-wrap">
+          <header class="hb-sechead">
+            <p class="hb-label">{t.home.process.label}</p>
+            <h2 class="hb-h2" id="hb-h-proc">{t.home.process.title}</h2>
+          </header>
+          <ol class="hb-proc">
+            {t.home.process.steps.map((s) => (
+              <li class="hb-proc__step">
+                <span class="hb-proc__node" aria-hidden="true">{s.code}</span>
+                <span class="hb-proc__time">{s.time}</span>
+                <h3 class="hb-proc__title">{s.title}</h3>
+                <p class="hb-proc__text">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <!-- stats -->
+      <section class="hb-stats" aria-label={t.home.stats.map((s) => `${s.value}${s.suffix} ${s.label}`).join(', ')}>
+        <div class="hb-wrap hb-stats__grid">
+          {t.home.stats.map((s) => (
+            <div class="hb-stat" aria-hidden="true">
+              <span class="hb-stat__dim"></span>
+              <p class="hb-stat__num"><span data-count-to={s.value}>{s.value}</span><span class="hb-stat__suf">{s.suffix}</span></p>
+              <p class="hb-stat__label">{s.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- featured -->
+      <section class="hb-sec" aria-labelledby="hb-h-feat">
+        <div class="hb-wrap">
+          <header class="hb-sechead hb-sechead--row">
+            <div>
+              <p class="hb-label">{t.home.featured.label}</p>
+              <h2 class="hb-h2" id="hb-h-feat">{t.home.featured.title}</h2>
+            </div>
+            <a class="hb-textlink" href="#/projects">
+              {t.home.featured.all}
+              <svg class="hb-arrow" width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+            </a>
+          </header>
+          <ul class="hb-feat">
+            {featured.map((f, i) => (
+              <li class={`hb-feat__item hb-feat__item--${i}`}>
+                <a class="hb-pcard" href={`#/projects/${f.id}`}>
+                  <span class="hb-pcard__img">
+                    <Interior kind={f.cat} id={f.id} lang={lang} mode="after" tint={f.tint} uid={`feat-${f.id}`} label=""  notes={p.sketch} />
+                    <span class="hb-pcard__sheet">{f.sheet}</span>
+                  </span>
+                  <span class="hb-pcard__meta">
+                    <span class="hb-pcard__cat">{p.filters[f.cat]}</span>
+                    <span class="hb-pcard__dims">{f.area} m² · {f.weeks} {p.detail.weeks}</span>
+                  </span>
+                  <span class="hb-pcard__title">{f.title}</span>
+                  <span class="hb-pcard__cta">
+                    {t.home.featured.view}
+                    <svg class="hb-arrow" width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <!-- testimonial -->
+      <section class="hb-sec hb-sec--paper" aria-labelledby="hb-h-test">
+        <div class="hb-wrap">
+          <figure class="hb-quote">
+            <p class="hb-label" id="hb-h-test">{t.home.testimonial.label}</p>
+            <span class="hb-quote__mark" aria-hidden="true">
+              <svg width="56" height="44" viewBox="0 0 56 44"><path d="M0 44V24C0 10 8 2 22 0v9c-7 2-11 7-11 15h11v20Zm34 0V24c0-14 8-22 22-24v9c-7 2-11 7-11 15h11v20Z" fill="#f5b700" /></svg>
+            </span>
+            <blockquote class="hb-quote__text"><p>{t.home.testimonial.quote}</p></blockquote>
+            <figcaption class="hb-quote__by">
+              <strong>{t.home.testimonial.name}</strong>
+              <span>{t.home.testimonial.role}</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="hb-cta" aria-labelledby="hb-h-cta">
+        <div class="hb-wrap hb-cta__in">
+          <div>
+            <p class="hb-label hb-label--ink">{t.home.cta.label}</p>
+            <h2 class="hb-cta__title" id="hb-h-cta">{t.home.cta.title}</h2>
+            <p class="hb-cta__text">{t.home.cta.text}</p>
+          </div>
+          <div class="hb-cta__act">
+            <a class="hb-btn hb-btn--ink hb-btn--lg" href="#/quote">
+              <span>{t.home.cta.button}</span>
+              <svg class="hb-arrow" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+            </a>
+            <p class="hb-cta__note">{t.home.cta.note} <a href="#" data-contact="call"><bdi dir="ltr">{t.topbar.phone}</bdi></a></p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ═══════════════════════ PROJECTS ═══════════════════════ -->
+    <section class="hb-view" data-view="projects" aria-labelledby="hb-h-proj" hidden>
+      <header class="hb-pagehead">
+        <div class="hb-wrap">
+          <p class="hb-label" data-rise style="--i:0">{p.label}</p>
+          <h1 class="hb-h1" id="hb-h-proj" data-rise style="--i:1">{p.title}</h1>
+          <p class="hb-pagehead__intro" data-rise style="--i:2">{p.intro}</p>
+        </div>
+      </header>
+      <div class="hb-wrap hb-sec--tight">
+        <div class="hb-filters" data-rise style="--i:3">
+          <div class="hb-chips" role="group" aria-label={p.filterLabel}>
+            {filterKeys.map((k) => (
+              <button type="button" class="hb-chip" data-filter={k} aria-pressed={k === 'all' ? 'true' : 'false'}>
+                {p.filters[k]}
+              </button>
+            ))}
+          </div>
+          <p class="hb-filters__count" aria-live="polite"><strong data-pcount>{projects.length}</strong> {p.count}</p>
+        </div>
+        <ul class="hb-grid">
+          {projects.map((pr, i) => (
+            <li class="hb-grid__item is-in" data-card data-cat={pr.cat} style={`--i:${i}`}>
+              <a class="hb-pcard" href={`#/projects/${pr.id}`} aria-label={`${p.open}: ${pr.title}`}>
+                <span class="hb-pcard__img">
+                  <Interior kind={pr.cat} id={pr.id} lang={lang} mode="after" tint={pr.tint} uid={`card-${pr.id}`} label="" notes={p.sketch} />
+                  <span class="hb-pcard__sheet">{pr.sheet}</span>
+                </span>
+                <span class="hb-pcard__meta">
+                  <span class="hb-pcard__cat">{p.filters[pr.cat]}</span>
+                  <span class="hb-pcard__dims">{pr.area} m² · {pr.year}</span>
+                </span>
+                <span class="hb-pcard__title">{pr.title}</span>
+                <span class="hb-pcard__loc">{pr.location}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="hb-store" data-store hidden>
+      {projects.map((pr) => (
+          <div class="hb-detail" data-detail={pr.id}>
+            <div class="hb-ba" data-ba style="--pos:50%">
+              <div class="hb-ba__layer hb-ba__after">
+                <Interior kind={pr.cat} id={pr.id} lang={lang} mode="after" tint={pr.tint} uid={`det-a-${pr.id}`} label={`${p.detail.after} — ${pr.title}`} notes={p.sketch} />
+              </div>
+              <div class="hb-ba__layer hb-ba__before">
+                <Interior kind={pr.cat} id={pr.id} lang={lang} mode="before" tint={pr.tint} uid={`det-b-${pr.id}`} label={`${p.detail.before} — ${pr.title}`} notes={p.sketch} />
+              </div>
+              <span class="hb-ba__tag hb-ba__tag--before" aria-hidden="true">{p.detail.before}</span>
+              <span class="hb-ba__tag hb-ba__tag--after" aria-hidden="true">{p.detail.after}</span>
+              <div
+                class="hb-ba__handle"
+                data-ba-handle
+                role="slider"
+                tabindex="0"
+                aria-label={p.detail.slider}
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="50"
+                aria-valuetext="50%"
+              >
+                <span class="hb-ba__knob" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 22 22"><path d="M8 6 3 11l5 5M14 6l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+                </span>
+              </div>
+            </div>
+            <div class="hb-detail__body">
+              <p class="hb-label">{p.detail.sheet} {pr.sheet} / {p.filters[pr.cat]}</p>
+              <h2 class="hb-detail__title" data-detail-title>{pr.title}</h2>
+              <p class="hb-detail__sum">{pr.summary}</p>
+              <dl class="hb-facts">
+                <div><dt>{p.detail.area}</dt><dd>{pr.area} m²</dd></div>
+                <div><dt>{p.detail.duration}</dt><dd>{pr.weeks} {p.detail.weeks}</dd></div>
+                <div><dt>{p.detail.location}</dt><dd>{pr.location}</dd></div>
+                <div><dt>{p.detail.year}</dt><dd>{pr.year}</dd></div>
+              </dl>
+              <h3 class="hb-detail__h3">{p.detail.scope}</h3>
+              <ul class="hb-ticks">
+                {pr.scope.map((s) => <li>{s}</li>)}
+              </ul>
+              <a class="hb-btn hb-btn--ink" href={`#/quote/${pr.cat}`}>
+                <span>{p.detail.cta}</span>
+                <svg class="hb-arrow" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+              </a>
+            </div>
+          </div>
+      ))}
+      </div>
+    </section>
+
+    <!-- ═══════════════════════ SERVICES ═══════════════════════ -->
+    <section class="hb-view" data-view="services" aria-labelledby="hb-h-serv" hidden>
+      <header class="hb-pagehead">
+        <div class="hb-wrap">
+          <p class="hb-label" data-rise style="--i:0">{t.services.label}</p>
+          <h1 class="hb-h1" id="hb-h-serv" data-rise style="--i:1">{t.services.title}</h1>
+          <p class="hb-pagehead__intro" data-rise style="--i:2">{t.services.intro}</p>
+        </div>
+      </header>
+      <div class="hb-wrap">
+        {t.services.items.map((s, i) => (
+          <article class="hb-sv" data-rise style={`--i:${i + 3}`} aria-labelledby={`hb-sv-${s.id}`}>
+            <div class="hb-sv__side">
+              <span class="hb-sv__code">{s.code}</span>
+              <Glyph kind={s.id as ProjectType} size={84} />
+            </div>
+            <div class="hb-sv__main">
+              <h2 class="hb-sv__title" id={`hb-sv-${s.id}`}>{s.title}</h2>
+              <p class="hb-sv__text">{s.text}</p>
+              <h3 class="hb-sv__h3">{t.services.included}</h3>
+              <ul class="hb-ticks hb-ticks--2">
+                {s.includes.map((x) => <li>{x}</li>)}
+              </ul>
+            </div>
+            <div class="hb-sv__spec">
+              <dl>
+                <div><dt>{t.services.duration}</dt><dd>{s.duration}</dd></div>
+                <div><dt>{t.services.from}</dt><dd><strong>{s.from}</strong> {t.services.perM2}</dd></div>
+              </dl>
+              <a class="hb-btn hb-btn--line" href={`#/quote/${s.id}`}>
+                <span>{t.services.priceIt}</span>
+                <svg class="hb-arrow" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <section class="hb-sec hb-std" aria-labelledby="hb-h-std">
+        <div class="hb-wrap">
+          <header class="hb-sechead">
+            <p class="hb-label hb-label--light">{t.services.standards.label}</p>
+            <h2 class="hb-h2" id="hb-h-std">{t.services.standards.title}</h2>
+          </header>
+          <ol class="hb-std__grid">
+            {t.services.standards.items.map((s, i) => (
+              <li class="hb-std__item">
+                <span class="hb-std__n">W-0{i + 1}</span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section class="hb-sec" aria-labelledby="hb-h-faq">
+        <div class="hb-wrap hb-faq">
+          <header class="hb-sechead">
+            <p class="hb-label">{t.services.faq.label}</p>
+            <h2 class="hb-h2" id="hb-h-faq">{t.services.faq.title}</h2>
+          </header>
+          <div class="hb-faq__list">
+            {t.services.faq.items.map((f) => (
+              <details class="hb-faq__item">
+                <summary><span>{f.q}</span><i aria-hidden="true"></i></summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ═══════════════════════ QUOTE ═══════════════════════ -->
+    <section class="hb-view" data-view="quote" aria-labelledby="hb-h-quote" hidden>
+      <header class="hb-pagehead hb-pagehead--q">
+        <div class="hb-wrap">
+          <p class="hb-label" data-rise style="--i:0">{q.label}</p>
+          <h1 class="hb-h1" id="hb-h-quote" data-rise style="--i:1">{q.title}</h1>
+          <p class="hb-pagehead__intro" data-rise style="--i:2">{q.intro}</p>
+        </div>
+      </header>
+
+      <div class="hb-wrap hb-q" data-rise style="--i:3">
+        <form class="hb-q__form" data-qform novalidate>
+          <ol class="hb-q__steps">
+            {q.steps.map((s, i) => (
+              <li>
+                <button type="button" class="hb-q__stepbtn" data-goto={i + 1} aria-current={i === 0 ? 'step' : undefined}>
+                  <span class="hb-q__stepn">0{i + 1}</span>
+                  <span class="hb-q__stepl">{s}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+
+          <!-- step 1 -->
+          <fieldset class="hb-q__step" data-step="1">
+            <legend class="hb-vh">{q.s1.title}</legend>
+            <p class="hb-q__count">{q.stepWord} 01 {q.of} 05</p>
+            <h2 class="hb-q__title" tabindex="-1" data-step-title>{q.s1.title}</h2>
+            <p class="hb-q__hint">{q.s1.hint}</p>
+            <div class="hb-opts hb-opts--4">
+              {projectTypes.map((ty) => (
+                <label class="hb-opt">
+                  <input type="radio" name="type" value={ty} checked={ty === init.type} />
+                  <span class="hb-opt__box">
+                    <Glyph kind={ty} size={48} />
+                    <span class="hb-opt__name">{q.s1.types[ty].name}</span>
+                    <span class="hb-opt__text">{q.s1.types[ty].text}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <!-- step 2 -->
+          <fieldset class="hb-q__step" data-step="2" hidden>
+            <legend class="hb-vh">{q.s2.title}</legend>
+            <p class="hb-q__count">{q.stepWord} 02 {q.of} 05</p>
+            <h2 class="hb-q__title" tabindex="-1" data-step-title>{q.s2.title}</h2>
+            <p class="hb-q__hint">{q.s2.hint}</p>
+            <div class="hb-area">
+              <div class="hb-area__read">
+                <label for="hb-area-num" class="hb-area__lbl">{q.s2.areaLabel}</label>
+                <div class="hb-area__num">
+                  <input id="hb-area-num" type="number" inputmode="decimal" data-area-num min={sizes.kitchen.min} max={sizes.kitchen.max} step={sizes.kitchen.step} value={init.area} />
+                  <span>{q.s2.unit}</span>
+                </div>
+              </div>
+              <div class="hb-range">
+                <input
+                  type="range"
+                  data-area-range
+                  aria-label={q.s2.areaLabel}
+                  min={sizes.kitchen.min}
+                  max={sizes.kitchen.max}
+                  step={sizes.kitchen.step}
+                  value={init.area}
+                  style={`--fill:${pct(init.area, sizes.kitchen.min, sizes.kitchen.max)}`}
+                />
+                <div class="hb-range__scale" aria-hidden="true">
+                  <span data-area-min>{sizes.kitchen.min}</span>
+                  <span data-area-max>{sizes.kitchen.max} {q.s2.unit}</span>
+                </div>
+              </div>
+              <p class="hb-area__plbl">{q.s2.presetsLabel}</p>
+              {projectTypes.map((ty) => (
+                <div class="hb-presets" data-presets={ty} hidden={ty !== init.type}>
+                  {sizes[ty].presets.map((v, i) => (
+                    <button type="button" class="hb-chip hb-chip--preset" data-preset={v} aria-pressed={ty === init.type && v === init.area ? 'true' : 'false'}>
+                      <span>{q.s2.presets[ty][i]}</span>
+                      <small>{v} {q.s2.unit}</small>
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </fieldset>
+
+          <!-- step 3 -->
+          <fieldset class="hb-q__step" data-step="3" hidden>
+            <legend class="hb-vh">{q.s3.title}</legend>
+            <p class="hb-q__count">{q.stepWord} 03 {q.of} 05</p>
+            <h2 class="hb-q__title" tabindex="-1" data-step-title>{q.s3.title}</h2>
+            <p class="hb-q__hint">{q.s3.hint}</p>
+            <div class="hb-opts hb-opts--3">
+              {finishes.map((f, i) => (
+                <label class="hb-opt hb-opt--finish">
+                  <input type="radio" name="finish" value={f} checked={f === init.finish} />
+                  <span class="hb-opt__box">
+                    <span class="hb-opt__tier" aria-hidden="true">{[0, 1, 2].map((b) => <i class={b <= i ? 'on' : ''}></i>)}</span>
+                    <span class="hb-opt__name">{q.s3.levels[f].name}</span>
+                    <span class="hb-opt__rate">≈ <span data-rate={f}>{rates[init.type][f]}</span> JOD / {q.s2.unit}</span>
+                    <span class="hb-opt__text">{q.s3.levels[f].text}</span>
+                    <span class="hb-opt__eg">{q.s3.levels[f].eg}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <!-- step 4 -->
+          <fieldset class="hb-q__step" data-step="4" hidden>
+            <legend class="hb-vh">{q.s4.title}</legend>
+            <p class="hb-q__count">{q.stepWord} 04 {q.of} 05</p>
+            <h2 class="hb-q__title" tabindex="-1" data-step-title>{q.s4.title}</h2>
+            <p class="hb-q__hint">{q.s4.hint}</p>
+            <div class="hb-checks">
+              {extraKeys.map((k) => (
+                <label class="hb-check">
+                  <input type="checkbox" name="extra" value={k} checked={(init.extras as string[]).includes(k)} />
+                  <span class="hb-check__box" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" fill="none" stroke="currentColor" stroke-width="2" /></svg></span>
+                  <span class="hb-check__txt">
+                    <span class="hb-check__name">{q.s4.extras[k].name}</span>
+                    <span class="hb-check__desc">{q.s4.extras[k].text}</span>
+                  </span>
+                  <span class="hb-check__price">+<span data-extra-price={k}>0</span> JOD</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <!-- step 5 -->
+          <fieldset class="hb-q__step" data-step="5" hidden>
+            <legend class="hb-vh">{q.s5.title}</legend>
+            <p class="hb-q__count">{q.stepWord} 05 {q.of} 05</p>
+            <h2 class="hb-q__title" tabindex="-1" data-step-title>{q.s5.title}</h2>
+            <p class="hb-q__hint">{q.s5.hint}</p>
+            <div class="hb-fields">
+              <div class="hb-field">
+                <label for="hb-f-name">{q.s5.name}</label>
+                <input id="hb-f-name" name="name" type="text" autocomplete="name" required aria-describedby="hb-e-name" />
+                <p class="hb-err" id="hb-e-name" hidden>{q.s5.errors.name}</p>
+              </div>
+              <div class="hb-field">
+                <label for="hb-f-phone">{q.s5.phone}</label>
+                <input id="hb-f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="079 123 4567" required aria-describedby="hb-h-phone hb-e-phone" />
+                <p class="hb-field__hint" id="hb-h-phone">{q.s5.phoneHint}</p>
+                <p class="hb-err" id="hb-e-phone" hidden>{q.s5.errors.phone}</p>
+              </div>
+              <div class="hb-field hb-field--full">
+                <label for="hb-f-district">{q.s5.district}</label>
+                <input id="hb-f-district" name="district" type="text" placeholder={q.s5.districtPh} required aria-describedby="hb-e-district" />
+                <p class="hb-err" id="hb-e-district" hidden>{q.s5.errors.district}</p>
+              </div>
+              <div class="hb-field">
+                <label for="hb-f-day">{q.s5.day}</label>
+                <select id="hb-f-day" name="day">
+                  {q.s5.days.map((d) => <option value={d}>{d}</option>)}
+                </select>
+              </div>
+              <div class="hb-field">
+                <label for="hb-f-time">{q.s5.time}</label>
+                <select id="hb-f-time" name="time">
+                  {q.s5.times.map((d) => <option value={d}>{d}</option>)}
+                </select>
+              </div>
+              <div class="hb-field hb-field--full">
+                <label for="hb-f-notes">{q.s5.notes}</label>
+                <textarea id="hb-f-notes" name="notes" rows="3" placeholder={q.s5.notesPh}></textarea>
+              </div>
+              <div class="hb-field hb-field--full hb-attach">
+                <label for="hb-f-files">{q.attach.label}</label>
+                <p class="hb-field__hint" id="hb-h-files">{q.attach.hint}</p>
+                <input id="hb-f-files" name="photos" type="file" accept="image/*" multiple aria-describedby="hb-h-files hb-e-files" />
+                <p class="hb-err" id="hb-e-files" hidden aria-live="polite"></p>
+                <ul class="hb-thumbs" data-thumbs></ul>
+                <p class="hb-thumbs__count" data-thumbs-count aria-live="polite">{q.attach.none}</p>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="hb-q__nav">
+            <button type="button" class="hb-btn hb-btn--line" data-back disabled>
+              <svg class="hb-arrow hb-arrow--back" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M15 9H4M8 4.5 3.5 9 8 13.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+              <span>{q.back}</span>
+            </button>
+            <p class="hb-q__mini" aria-hidden="true">
+              <span data-mini-low>{fmt(est0.low)}</span>–<span data-mini-high>{fmt(est0.high)}</span> <small>JOD</small>
+            </p>
+            <button type="button" class="hb-btn hb-btn--ink" data-next>
+              <span>{q.next}</span>
+              <svg class="hb-arrow" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+            </button>
+            <button type="submit" class="hb-btn hb-btn--yellow" data-submit hidden>
+              <span>{q.s5.submit}</span>
+              <svg class="hb-arrow" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+            </button>
+          </div>
+        </form>
+
+        <aside class="hb-panel" aria-labelledby="hb-panel-t">
+          <div class="hb-panel__head">
+            <p class="hb-panel__label" id="hb-panel-t">{q.panel.label}</p>
+            <span class="hb-panel__badge">{q.panel.indicative}</span>
+          </div>
+          <p class="hb-panel__rlabel">{q.panel.range}</p>
+          <p class="hb-panel__range" aria-hidden="true">
+            <span class="hb-panel__num" data-low>{fmt(est0.low)}</span>
+            <span class="hb-panel__dash">–</span>
+            <span class="hb-panel__num" data-high>{fmt(est0.high)}</span>
+            <span class="hb-panel__cur">{q.panel.currency}</span>
+          </p>
+          <p class="hb-vh" aria-live="polite" data-live></p>
+          <div class="hb-panel__bar" aria-hidden="true"><span></span></div>
+          <p class="hb-panel__dur">
+            <span>{q.panel.duration}</span>
+            <strong><span data-weeks>{est0.weeks[0]}–{est0.weeks[1]}</span> {q.panel.weeks}</strong>
+          </p>
+          <table class="hb-panel__table">
+            <caption>{q.panel.breakdown}</caption>
+            <tbody data-rows></tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">{q.panel.subtotal}</th>
+                <td><span data-total>{fmt(est0.total)}</span> JOD</td>
+              </tr>
+            </tfoot>
+          </table>
+          <div class="hb-panel__actions">
+            <button type="button" class="hb-btn hb-btn--yellow" data-save><span data-save-label>{q.save}</span></button>
+            <button type="button" class="hb-btn hb-btn--line" data-print-now>{q.print}</button>
+          </div>
+          <p class="hb-panel__disc">{q.panel.disclaimer}</p>
+        </aside>
+      </div>
+      <Saved lang={lang} />
+    </section>
+
+    <section class="hb-view hb-404" data-view="notfound" aria-labelledby="hb-h-404" hidden>
+      <div class="hb-wrap">
+        <p class="hb-label" data-rise style="--i:0">{t.notFound.code}</p>
+        <h1 class="hb-h1" id="hb-h-404" tabindex="-1" data-rise style="--i:1">{t.notFound.title}</h1>
+        <p class="hb-404__body" data-rise style="--i:2">{t.notFound.body}</p>
+        <div class="hb-404__acts" data-rise style="--i:3">
+          <a class="hb-btn hb-btn--ink" href="#/">{t.notFound.home}</a>
+          <a class="hb-btn hb-btn--line" href="#/quote">{t.notFound.quote}</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- project detail modal -->
+  <dialog class="hb-modal" data-modal aria-labelledby="hb-modal-title">
+    <div class="hb-modal__frame">
+      <button type="button" class="hb-modal__x" data-modal-close aria-label={p.detail.close}>
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16" stroke="currentColor" stroke-width="2" /></svg>
+      </button>
+      <div data-modal-body></div>
+    </div>
+  </dialog>
+
+  <footer class="hb-foot">
+    <div class="hb-wrap">
+      <div class="hb-foot__top">
+        <div class="hb-foot__brand">
+          <a class="hb-logo hb-logo--light" href="#/">
+            <Logo lang={lang} tone="light" />
+          </a>
+          <p class="hb-foot__tag">{t.footer.tagline}</p>
+        </div>
+        <div class="hb-foot__col">
+          <h2 class="hb-foot__h">{t.footer.hoursTitle}</h2>
+          <ul>{t.footer.hours.map((h) => <li>{h}</li>)}</ul>
+        </div>
+        <div class="hb-foot__col">
+          <h2 class="hb-foot__h">{t.footer.visitTitle}</h2>
+          <address>{t.footer.address.map((l) => <span>{l}</span>)}</address>
+        </div>
+        <div class="hb-foot__col">
+          <h2 class="hb-foot__h">{t.footer.contactTitle}</h2>
+          <ul>
+            <li><a href="#" data-contact="call"><bdi dir="ltr">{t.footer.phone}</bdi></a></li>
+            <li><a href="#" data-contact="email">{t.footer.email}</a></li>
+          </ul>
+          <h2 class="hb-foot__h hb-foot__h--2">{t.footer.socialTitle}</h2>
+          <ul class="hb-foot__social">
+            {t.footer.socials.map((s) => <li><a href="#" data-contact="social">{s}</a></li>)}
+          </ul>
+        </div>
+      </div>
+      <div class="hb-foot__big" aria-hidden="true">{t.brand.name}</div>
+      <div class="hb-foot__bot">
+        <p>{t.footer.legal}</p>
+        <button type="button" class="hb-foot__top-btn" data-to-top>
+          {t.footer.top}
+          <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 15V4M4.5 8 9 3.5 13.5 8" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<style is:global>
+/* zero-specificity resets (global so Astro scoping cannot raise their weight) */
+  :where(.hb a) { color: inherit; }
+  :where(.hb h1, .hb h2, .hb h3, .hb p, .hb ul, .hb ol, .hb dl, .hb dd, .hb figure, .hb blockquote) { margin: 0; }
+  :where(.hb ul, .hb ol) { padding: 0; list-style: none; }
+  :where(.hb button, .hb input, .hb select, .hb textarea) { font: inherit; color: inherit; }
+</style>
+<style>
+  /* ───────── tokens ───────── */
+  .hb {
+    --ink: #13233a;
+    --ink-2: #1d3250;
+    --ink-3: #2c4466;
+    --yellow: #f5b700;
+    --yellow-2: #ffcf3f;
+    --yellow-soft: #fff1c2;
+    --concrete: #e6e5e1;
+    --concrete-2: #d6d5d0;
+    --paper: #f7f6f2;
+    --white: #ffffff;
+    --blue: #2b5ea7;
+    --blue-soft: rgba(43, 94, 167, 0.09);
+    --muted: #556173;
+    --line: rgba(19, 35, 58, 0.16);
+    --line-2: rgba(19, 35, 58, 0.32);
+    --f-sans: 'Space Grotesk', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    --f-mono: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
+    --gutter: clamp(16px, 4vw, 48px);
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    font-family: var(--f-sans);
+    color: var(--ink);
+    background: var(--concrete);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+    min-height: 100vh;
+  }
+  .hb:lang(ar) {
+    --f-sans: 'IBM Plex Sans Arabic', 'Space Grotesk', system-ui, sans-serif;
+    line-height: 1.75;
+  }
+  :global(body) { margin: 0; background: #e6e5e1; }
+  .hb *, .hb *::before, .hb *::after { box-sizing: border-box; }
+  .hb [hidden] { display: none !important; }
+  .hb :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; box-shadow: 0 0 0 6px var(--ink); border-radius: 2px; }
+  .hb-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; margin: -1px; }
+  .hb-wrap { width: min(1240px, 100%); margin-inline: auto; padding-inline: var(--gutter); }
+  .hb-arrow { flex: none; transition: transform 0.25s var(--ease); }
+  :global([dir='rtl']) .hb-arrow { transform: scaleX(-1); }
+
+  .hb-skip {
+    position: absolute; inset-inline-start: 12px; top: -60px; z-index: 100;
+    background: var(--yellow); color: var(--ink); padding: 12px 16px; font-weight: 700; text-decoration: none;
+  }
+  .hb-skip:focus { top: 12px; }
+
+  /* ───────── shared type ───────── */
+  .hb-label {
+    display: inline-flex; align-items: center; gap: 10px;
+    font: 500 12px/1.2 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue);
+  }
+  .hb-label::before { content: ''; width: 9px; height: 9px; background: var(--yellow); outline: 1px solid var(--ink); flex: none; }
+  .hb-label--ink { color: var(--ink); }
+  .hb-label--ink::before { background: var(--ink); }
+  .hb-label--light { color: #9fb7d9; }
+  .hb:lang(ar) .hb-label { letter-spacing: 0; }
+  .hb-h1 { font-size: clamp(2.3rem, 6vw, 4.6rem); line-height: 1.02; letter-spacing: -0.03em; font-weight: 700; max-width: 16ch; margin-top: 18px; }
+  .hb-h2 { font-size: clamp(1.8rem, 3.8vw, 3rem); line-height: 1.06; letter-spacing: -0.025em; font-weight: 700; max-width: 20ch; margin-top: 14px; }
+  .hb:lang(ar) .hb-h1, .hb:lang(ar) .hb-h2 { letter-spacing: 0; line-height: 1.3; }
+
+  .hb-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+    min-height: 50px; padding: 12px 22px; border: 2px solid var(--ink); border-radius: 0;
+    font-weight: 600; font-size: 15.5px; line-height: 1.2; text-decoration: none; cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  }
+  .hb-btn:hover .hb-arrow { transform: translateX(4px); }
+  :global([dir='rtl']) .hb-btn:hover .hb-arrow { transform: scaleX(-1) translateX(4px); }
+  .hb-btn--ink { background: var(--ink); color: var(--paper); }
+  .hb-btn--ink:hover { background: var(--ink-2); box-shadow: 5px 5px 0 var(--yellow); transform: translate(-2px, -2px); }
+  .hb-btn--yellow { background: var(--yellow); color: var(--ink); }
+  .hb-btn--yellow:hover { background: var(--yellow-2); box-shadow: 5px 5px 0 var(--ink); transform: translate(-2px, -2px); }
+  .hb-btn--line { background: transparent; color: var(--ink); }
+  .hb-btn--line:hover { background: var(--ink); color: var(--paper); }
+  .hb-btn--lg { min-height: 60px; padding-inline: 28px; font-size: 17px; }
+  .hb-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+  .hb-btn:disabled:hover { background: transparent; color: var(--ink); }
+
+  .hb-textlink {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 44px;
+    font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--yellow);
+  }
+  .hb-textlink:hover .hb-arrow { transform: translateX(4px); }
+  :global([dir='rtl']) .hb-textlink:hover .hb-arrow { transform: scaleX(-1) translateX(4px); }
+
+  /* ───────── top bar + header ───────── */
+  .hb-top { background: var(--ink); color: #c8d2e0; font: 400 12px/1.3 var(--f-mono); }
+  .hb-top__in { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 44px; }
+  .hb-top__note { display: inline-flex; align-items: center; gap: 8px; }
+  .hb-top__sq { width: 7px; height: 7px; background: var(--yellow); }
+  .hb-top__r { display: inline-flex; gap: 20px; align-items: center; }
+  .hb-top a { color: var(--paper); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+  .hb-top a:hover { color: var(--yellow); }
+
+  .hb-head {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(230, 229, 225, 0.94);
+    border-bottom: 1px solid var(--line-2);
+    backdrop-filter: saturate(1.2) blur(6px);
+  }
+  .hb-head__in { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; }
+  .hb-logo { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; min-height: 44px; }
+
+  .hb-nav { display: flex; align-items: center; gap: 28px; }
+  .hb-nav__list { display: flex; gap: 6px; }
+  .hb-nav__a {
+    position: relative; display: inline-flex; align-items: baseline; gap: 7px;
+    min-height: 44px; padding: 12px 12px; text-decoration: none; font-weight: 500; font-size: 15.5px;
+  }
+  .hb-nav__code { font: 500 10.5px/1 var(--f-mono); color: var(--blue); }
+  .hb-nav__a::after {
+    content: ''; position: absolute; inset-inline: 12px; bottom: 6px; height: 3px; background: var(--yellow);
+    transform: scaleX(0); transform-origin: var(--origin, left); transition: transform 0.3s var(--ease);
+  }
+  :global([dir='rtl']) .hb-nav__a::after { --origin: right; }
+  .hb-nav__a:hover::after, .hb-nav__a[aria-current='page']::after { transform: scaleX(1); }
+  .hb-nav__a[aria-current='page'] { font-weight: 700; }
+  .hb-nav__cta { min-height: 46px; padding: 10px 18px; }
+  .hb-nav__cta[aria-current='page'] { box-shadow: 4px 4px 0 var(--ink); }
+  .hb-nav__meta { display: none; }
+
+  .hb-menu {
+    display: none; align-items: center; gap: 10px; min-height: 46px; padding: 8px 14px;
+    background: var(--ink); color: var(--paper); border: 0; cursor: pointer; font-weight: 600; font-size: 14px;
+  }
+  .hb-menu__bars { display: grid; gap: 5px; width: 18px; }
+  .hb-menu__bars span { height: 2px; background: currentColor; transition: transform 0.25s var(--ease); }
+  .hb-head.is-open .hb-menu__bars span:first-child { transform: translateY(3.5px) rotate(45deg); }
+  .hb-head.is-open .hb-menu__bars span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
+
+  @media (max-width: 900px) {
+    .hb-top__note { display: none; }
+    .hb-top__in { justify-content: center; }
+    .hb-menu { display: inline-flex; }
+    .hb-head__in { min-height: 66px; }
+    .hb-nav {
+      position: absolute; inset-inline: 0; top: 100%;
+      flex-direction: column; align-items: stretch; gap: 0;
+      background: var(--ink); color: var(--paper);
+      padding: 12px var(--gutter) 28px;
+      max-height: calc(100vh - 100px); overflow: auto;
+      border-top: 4px solid var(--yellow);
+      display: none;
+    }
+    .hb-head.is-open .hb-nav { display: flex; animation: hb-drop 0.3s var(--ease); }
+    .hb-nav__list { flex-direction: column; gap: 0; }
+    .hb-nav__a { width: 100%; font-size: 26px; font-weight: 600; padding: 16px 0; border-bottom: 1px solid rgba(247, 246, 242, 0.14); gap: 14px; }
+    .hb-nav__a::after { inset-inline: 0; bottom: -1px; }
+    .hb-nav__code { color: var(--yellow); font-size: 12px; }
+    .hb-nav__cta { margin-top: 22px; min-height: 56px; font-size: 17px; }
+    .hb-nav__cta[aria-current='page'] { box-shadow: none; outline: 2px solid var(--paper); }
+    .hb-nav__meta { display: grid; gap: 4px; margin-top: 20px; font: 400 12.5px/1.5 var(--f-mono); color: #9fb0c8; }
+    .hb-nav__meta a { color: var(--paper); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+  }
+  @media (max-width: 420px) {
+    .hb-head :global(.hb-brandlogo__sub) { display: none; }
+    .hb-top__hours { display: none; }
+  }
+  @keyframes hb-drop { from { opacity: 0; transform: translateY(-8px); } }
+
+  /* ───────── views ───────── */
+  .hb-view { display: block; }
+  .hb-view.is-enter { animation: hb-view-in 0.55s var(--ease) both; }
+  .hb-view.is-enter [data-rise] { animation: hb-rise 0.75s var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms + 60ms); }
+  @keyframes hb-view-in { from { opacity: 0; } }
+  @keyframes hb-rise { from { opacity: 0; transform: translateY(18px); } }
+  main:focus { outline: none; }
+
+  /* grid paper */
+  .hb-hero, .hb-pagehead {
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(rgba(43, 94, 167, 0.13) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(43, 94, 167, 0.13) 1px, transparent 1px),
+      linear-gradient(rgba(43, 94, 167, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(43, 94, 167, 0.05) 1px, transparent 1px);
+    background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+    background-position: -1px -1px;
+    border-bottom: 1px solid var(--line-2);
+  }
+
+  /* ───────── hero ───────── */
+  .hb-hero { padding-block: clamp(40px, 7vw, 96px) clamp(44px, 6vw, 84px); }
+  .hb-hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .hb-kicker { display: inline-flex; align-items: center; gap: 10px; font: 500 12.5px/1.3 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue); }
+  .hb:lang(ar) .hb-kicker { letter-spacing: 0; font-size: 13.5px; }
+  .hb-kicker__sq { width: 10px; height: 10px; background: var(--yellow); outline: 1px solid var(--ink); }
+  .hb-hero__title { margin-top: 22px; font-size: clamp(2.3rem, 4.6vw, 5rem); line-height: 0.95; letter-spacing: -0.045em; font-weight: 700; }
+  .hb-hero__title span { display: block; }
+  .hb-hero__l2 { position: relative; width: fit-content; }
+  .hb-hero__l2::after {
+    content: ''; position: absolute; inset-inline: -0.06em -0.08em; bottom: 0.06em; height: 0.26em;
+    background: var(--yellow); z-index: -1;
+  }
+  .hb-hero__l2 { z-index: 0; isolation: isolate; }
+  .hb:lang(ar) .hb-hero__title { letter-spacing: 0; line-height: 1.25; font-size: clamp(2.2rem, 4.4vw, 4.6rem); }
+  .hb-dimrule {
+    position: relative; margin-top: 26px; height: 14px; max-width: 420px;
+    border-inline: 1.5px solid var(--blue);
+  }
+  .hb-dimrule::before { content: ''; position: absolute; inset-inline: 0; top: 50%; border-top: 1px solid var(--blue); }
+  .hb-dimrule span {
+    position: absolute; inset-inline-start: 50%; top: 50%; transform: translate(-50%, -50%);
+    background: var(--paper); padding: 0 8px; font: 500 10.5px/1 var(--f-mono); color: var(--blue);
+  }
+  :global([dir='rtl']) .hb-dimrule span { transform: translate(50%, -50%); }
+  .hb-hero__lede { margin-top: 22px; font-size: clamp(1.03rem, 1.4vw, 1.18rem); color: #2d3c52; max-width: 52ch; }
+  .hb-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .hb-trust { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 28px; font: 400 12.5px/1.4 var(--f-mono); color: var(--muted); }
+  .hb-trust li { display: inline-flex; align-items: center; gap: 8px; }
+  .hb-trust li::before { content: ''; width: 12px; height: 7px; border-left: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(-45deg) translateY(-2px); }
+
+  .hb-sheet {
+    position: relative; background: var(--paper); border: 1.5px solid var(--ink);
+    box-shadow: 10px 10px 0 var(--ink);
+    padding: clamp(14px, 2vw, 22px) clamp(14px, 2vw, 22px) 0;
+  }
+  .hb-sheet__tag {
+    position: absolute; top: -1.5px; inset-inline-end: -1.5px; background: var(--yellow); color: var(--ink);
+    border: 1.5px solid var(--ink); font: 700 12px/1 var(--f-mono); padding: 8px 10px;
+  }
+  .hb-sheet__draw { padding: 10px 6px 14px; }
+  .hb-sheet__photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border: 1.5px solid var(--ink); background: var(--concrete); }
+  .hb-sheet__photo .dp { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hb-sheet__photo::before, .hb-sheet__photo::after { content: ''; position: absolute; z-index: 1; width: 22px; height: 22px; border: 2.5px solid var(--yellow); pointer-events: none; }
+  .hb-sheet__photo::before { top: 10px; inset-inline-start: 10px; border-inline-end: 0; border-bottom: 0; }
+  .hb-sheet__photo::after { bottom: 10px; inset-inline-end: 10px; border-inline-start: 0; border-top: 0; }
+  .hb-tblock {
+    display: grid; grid-template-columns: 2fr repeat(3, 1fr) 1.4fr;
+    margin-inline: calc(-1 * clamp(14px, 2vw, 22px)); border-top: 1.5px solid var(--ink);
+    font: 500 11.5px/1.3 var(--f-mono);
+  }
+  .hb-tblock__cell { display: grid; gap: 4px; padding: 10px 12px; border-inline-end: 1px solid var(--line-2); min-width: 0; }
+  .hb-tblock__cell:last-child { border-inline-end: 0; }
+  .hb-tblock small { font-size: 9px; color: var(--muted); letter-spacing: 0.1em; }
+  .hb-tblock__legend { display: flex; align-items: center; gap: 8px; }
+  .hb-tblock__legend i { width: 18px; height: 12px; flex: none; border: 1px solid var(--ink); background: repeating-linear-gradient(45deg, var(--yellow) 0 2px, var(--yellow-soft) 2px 5px); }
+
+  /* hazard tape ticker */
+  .hb-tape {
+    position: relative; overflow: hidden; background: var(--yellow); color: var(--ink);
+    border-block: 10px solid transparent;
+    border-image: repeating-linear-gradient(45deg, var(--ink) 0 12px, var(--yellow) 12px 24px) 10;
+  }
+  .hb-tape__track { display: flex; width: max-content; animation: hb-tape 38s linear infinite; }
+  :global([dir='rtl']) .hb-tape__track { animation-name: hb-tape-rtl; }
+  .hb-tape__set { display: flex; flex: none; }
+  .hb-tape__item {
+    display: inline-flex; align-items: center; gap: 26px; padding: 14px 13px 14px 13px;
+    font: 700 15px/1 var(--f-mono); text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap;
+  }
+  .hb:lang(ar) .hb-tape__item { font-family: var(--f-sans); font-size: 17px; letter-spacing: 0; }
+  .hb-tape__item i { width: 8px; height: 8px; background: var(--ink); transform: rotate(45deg); margin-inline-start: 13px; }
+  @keyframes hb-tape { to { transform: translateX(-50%); } }
+  @keyframes hb-tape-rtl { to { transform: translateX(50%); } }
+
+  /* ───────── sections ───────── */
+  .hb-sec { padding-block: clamp(64px, 9vw, 120px); }
+  .hb-sec--paper { background: var(--paper); border-block: 1px solid var(--line); }
+  .hb-sec--tight { padding-block: 36px clamp(64px, 8vw, 110px); }
+  .hb-sechead { margin-bottom: clamp(32px, 5vw, 56px); }
+  .hb-sechead__intro { margin-top: 16px; max-width: 58ch; color: var(--muted); font-size: 1.05rem; }
+  .hb-sechead--row { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+
+  /* home services rows */
+  .hb-svc { border-top: 2px solid var(--ink); margin-bottom: 32px; }
+  .hb-svc li { border-bottom: 1px solid var(--line-2); }
+  .hb-svc__row {
+    display: grid; grid-template-columns: 70px 64px minmax(160px, 1fr) minmax(0, 1.6fr) 140px 30px;
+    align-items: center; gap: 22px; padding: 26px 10px; text-decoration: none;
+    transition: background-color 0.25s, padding 0.3s var(--ease);
+  }
+  .hb-svc__row:hover { background: var(--paper); padding-inline: 22px; }
+  .hb-svc__code { font: 500 12.5px/1 var(--f-mono); color: var(--blue); }
+  .hb-svc__glyph { color: var(--ink); }
+  .hb-svc__title { font-size: clamp(1.3rem, 2.2vw, 1.75rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+  .hb:lang(ar) .hb-svc__title { letter-spacing: 0; }
+  .hb-svc__text { color: var(--muted); font-size: 0.97rem; }
+  .hb-svc__price { display: grid; text-align: end; }
+  .hb-svc__price small { font: 400 11px/1.3 var(--f-mono); color: var(--muted); }
+  .hb-svc__price strong { font-size: 1.7rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+  .hb-svc__arrow { justify-self: end; }
+  .hb-svc__row:hover .hb-svc__arrow { transform: translateX(5px); }
+  :global([dir='rtl']) .hb-svc__row:hover .hb-svc__arrow { transform: scaleX(-1) translateX(5px); }
+  @media (max-width: 1000px) {
+    .hb-svc__row { grid-template-columns: 56px 1fr auto; grid-template-areas: 'glyph title price' 'glyph text text'; gap: 6px 18px; }
+    .hb-svc__code, .hb-svc__arrow { display: none; }
+    .hb-svc__glyph { grid-area: glyph; align-self: start; }
+    .hb-svc__title { grid-area: title; }
+    .hb-svc__text { grid-area: text; }
+    .hb-svc__price { grid-area: price; }
+  }
+  @media (max-width: 560px) {
+    .hb-svc__row { grid-template-columns: 48px 1fr; grid-template-areas: 'glyph title' 'glyph text' 'glyph price'; padding-inline: 0; }
+    .hb-svc__row:hover { padding-inline: 0; }
+    .hb-svc__price { text-align: start; display: flex; align-items: baseline; gap: 6px; margin-top: 6px; }
+    .hb-svc__price strong { font-size: 1.25rem; }
+  }
+
+  /* process */
+  .hb-proc { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: relative; }
+  .hb-proc::before {
+    content: ''; position: absolute; inset-inline: 0; top: 23px; height: 12px;
+    border-top: 2px solid var(--ink);
+    background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 24px);
+    background-size: 100% 8px; background-repeat: no-repeat;
+  }
+  .hb-proc__step { position: relative; padding-inline-end: 28px; }
+  .hb-proc__node {
+    position: relative; display: inline-grid; place-items: center; width: 48px; height: 48px;
+    background: var(--ink); color: var(--yellow); font: 700 14px/1 var(--f-mono);
+  }
+  .hb-proc__step:last-child .hb-proc__node { background: var(--yellow); color: var(--ink); outline: 2px solid var(--ink); outline-offset: -2px; }
+  .hb-proc__time { display: block; margin-top: 22px; font: 500 12px/1.3 var(--f-mono); color: var(--blue); text-transform: uppercase; letter-spacing: 0.05em; }
+  .hb-proc__title { font-size: 1.55rem; font-weight: 700; margin-top: 6px; letter-spacing: -0.02em; }
+  .hb-proc__text { margin-top: 10px; color: var(--muted); max-width: 30ch; }
+  @media (max-width: 860px) {
+    .hb-proc { grid-template-columns: 1fr; gap: 0; }
+    .hb-proc::before { inset-inline-start: 23px; inset-inline-end: auto; top: 0; bottom: 0; width: 2px; height: auto; border: 0; background: var(--ink); }
+    .hb-proc__step { display: grid; grid-template-columns: 48px 1fr; column-gap: 20px; padding: 0 0 34px; }
+    .hb-proc__node { grid-row: span 3; }
+    .hb-proc__time { margin-top: 0; grid-column: 2; }
+    .hb-proc__title, .hb-proc__text { grid-column: 2; }
+  }
+
+  /* stats */
+  .hb-stats {
+    background-color: var(--ink); color: var(--paper);
+    background-image: linear-gradient(rgba(159, 183, 217, 0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(159, 183, 217, 0.09) 1px, transparent 1px);
+    background-size: 32px 32px;
+    padding-block: clamp(56px, 8vw, 100px);
+  }
+  .hb-stats__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+  .hb-stat__dim { display: block; height: 12px; border-inline: 1.5px solid var(--yellow); position: relative; }
+  .hb-stat__dim::before { content: ''; position: absolute; inset-inline: 0; top: 50%; border-top: 1px dashed rgba(245, 183, 0, 0.7); }
+  .hb-stat__num { margin-top: 18px; font-size: clamp(2.8rem, 5.6vw, 4.6rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1; font-family: 'Space Grotesk', sans-serif; font-variant-numeric: tabular-nums; }
+  .hb-stat__suf { color: var(--yellow); }
+  .hb-stat__label { margin-top: 10px; color: #b9c6d8; max-width: 22ch; font-size: 0.97rem; }
+  @media (max-width: 860px) { .hb-stats__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 24px; } }
+
+  /* project cards */
+  .hb-pcard { display: grid; gap: 0; text-decoration: none; height: 100%; background: var(--paper); border: 1.5px solid var(--ink); transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease); }
+  .hb-pcard:hover { transform: translate(-3px, -3px); box-shadow: 7px 7px 0 var(--ink); }
+  .hb-pcard__img { position: relative; display: block; aspect-ratio: 10 / 7; overflow: hidden; border-bottom: 1.5px solid var(--ink); background: var(--concrete); }
+  .hb-pcard__img :global(svg) { transition: transform 0.6s var(--ease); }
+  .hb-pcard__img .dp, .hb-ba__layer .dp { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform 0.6s var(--ease); }
+  .hb-pcard:hover .hb-pcard__img .dp { transform: scale(1.04); }
+  .hb-pcard:hover .hb-pcard__img :global(svg) { transform: scale(1.04); }
+  .hb-pcard__sheet { position: absolute; top: 10px; inset-inline-start: 10px; background: var(--ink); color: var(--yellow); font: 700 11px/1 var(--f-mono); padding: 6px 8px; }
+  .hb-pcard__meta { display: flex; justify-content: space-between; gap: 10px; padding: 14px 16px 0; font: 500 11.5px/1.3 var(--f-mono); color: var(--blue); text-transform: uppercase; letter-spacing: 0.04em; }
+  .hb:lang(ar) .hb-pcard__meta { letter-spacing: 0; }
+  .hb-pcard__dims { color: var(--muted); text-transform: none; direction: ltr; }
+  .hb-pcard__title { display: block; padding: 6px 16px 0; font-size: 1.3rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.2; }
+  .hb:lang(ar) .hb-pcard__title { letter-spacing: 0; }
+  .hb-pcard__loc { display: block; padding: 4px 16px 18px; color: var(--muted); font-size: 0.93rem; }
+  .hb-pcard__cta { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px 18px; font-weight: 600; font-size: 0.95rem; }
+  .hb-pcard:hover .hb-pcard__cta .hb-arrow { transform: translateX(4px); }
+  :global([dir='rtl']) .hb-pcard:hover .hb-pcard__cta .hb-arrow { transform: scaleX(-1) translateX(4px); }
+
+  .hb-feat { display: grid; grid-template-columns: 1.35fr 1fr; grid-template-rows: auto auto; gap: 24px; }
+  .hb-feat__item--0 { grid-row: span 2; }
+  .hb-feat__item--0 .hb-pcard__img { aspect-ratio: auto; min-height: 340px; height: 100%; }
+  .hb-feat__item--0 .hb-pcard { grid-template-rows: 1fr auto auto auto; }
+  .hb-feat__item--0 .hb-pcard__title { font-size: 1.7rem; }
+  @media (max-width: 860px) {
+    .hb-feat { grid-template-columns: 1fr; }
+    .hb-feat__item--0 { grid-row: auto; }
+    .hb-feat__item--0 .hb-pcard__img { min-height: 0; aspect-ratio: 10 / 7; }
+  }
+
+  /* testimonial */
+  .hb-quote { display: grid; grid-template-columns: 180px 1fr; gap: 12px 48px; align-items: start; }
+  .hb-quote .hb-label { grid-column: 1 / -1; }
+  .hb-quote__mark { margin-top: 18px; }
+  :global([dir='rtl']) .hb-quote__mark svg { transform: scaleX(-1); }
+  .hb-quote__text { font-size: clamp(1.45rem, 3vw, 2.35rem); line-height: 1.28; letter-spacing: -0.02em; font-weight: 500; max-width: 30ch; margin-top: 14px; }
+  .hb:lang(ar) .hb-quote__text { letter-spacing: 0; line-height: 1.6; }
+  .hb-quote__by { grid-column: 2; display: grid; gap: 2px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line-2); max-width: 420px; }
+  .hb-quote__by span { color: var(--muted); font: 400 13px/1.4 var(--f-mono); }
+  @media (max-width: 760px) {
+    .hb-quote { grid-template-columns: 1fr; }
+    .hb-quote__by { grid-column: 1; }
+    .hb-quote__mark svg { width: 40px; height: auto; }
+  }
+
+  /* CTA */
+  .hb-cta {
+    background: var(--yellow); position: relative;
+    border-top: 12px solid transparent;
+    border-image: repeating-linear-gradient(-45deg, var(--ink) 0 14px, var(--yellow) 14px 28px) 12;
+  }
+  .hb-cta__in { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: end; padding-block: clamp(56px, 8vw, 100px); }
+  .hb-cta__title { margin-top: 16px; font-size: clamp(2.2rem, 5.6vw, 4.4rem); line-height: 0.98; letter-spacing: -0.04em; font-weight: 700; }
+  .hb:lang(ar) .hb-cta__title { letter-spacing: 0; line-height: 1.25; }
+  .hb-cta__text { margin-top: 16px; font-size: 1.1rem; max-width: 46ch; }
+  .hb-cta__act { display: grid; justify-items: start; gap: 14px; }
+  .hb-cta__note { font: 500 13px/1.4 var(--f-mono); }
+  .hb-cta__note a { text-decoration: underline; text-underline-offset: 3px; display: inline-flex; min-height: 44px; align-items: center; }
+  @media (max-width: 760px) { .hb-cta__in { grid-template-columns: 1fr; } .hb-cta__act .hb-btn { width: 100%; } }
+
+  /* ───────── page heads ───────── */
+  .hb-pagehead { padding-block: clamp(44px, 7vw, 92px) clamp(36px, 5vw, 64px); }
+  .hb-pagehead__intro { margin-top: 18px; max-width: 60ch; font-size: 1.08rem; color: #2d3c52; }
+
+  /* ───────── projects ───────── */
+  .hb-filters { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+  .hb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hb-chip {
+    min-height: 44px; padding: 10px 16px; border: 1.5px solid var(--ink); background: transparent; cursor: pointer;
+    font-weight: 600; font-size: 14.5px; transition: background-color 0.2s, color 0.2s;
+  }
+  .hb-chip:hover { background: var(--paper); }
+  .hb-chip[aria-pressed='true'] { background: var(--ink); color: var(--paper); box-shadow: inset 0 -4px 0 var(--yellow); }
+  .hb-filters__count { font: 500 13px/1 var(--f-mono); color: var(--muted); }
+  .hb-filters__count strong { color: var(--ink); font-size: 15px; }
+  .hb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .hb-grid__item.is-in { animation: hb-rise 0.55s var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
+  @media (max-width: 1000px) { .hb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .hb-grid { grid-template-columns: 1fr; } .hb-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scrollbar-width: none; } .hb-chip { flex: none; } }
+
+  /* modal */
+  .hb-modal {
+    width: min(1120px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px);
+    padding: 0; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink);
+    box-shadow: 12px 12px 0 var(--ink); overflow: auto; font-family: var(--f-sans);
+  }
+  .hb-modal::backdrop { background: rgba(19, 35, 58, 0.72); }
+  .hb-modal[open] { animation: hb-modal-in 0.4s var(--ease); }
+  @keyframes hb-modal-in { from { opacity: 0; transform: translateY(20px); } }
+  .hb-modal__frame { position: relative; }
+  .hb-modal__x {
+    position: absolute; top: 12px; inset-inline-end: 12px; z-index: 5; width: 46px; height: 46px; display: grid; place-items: center;
+    background: var(--ink); color: var(--paper); border: 0; cursor: pointer;
+  }
+  .hb-modal__x:hover { background: var(--yellow); color: var(--ink); }
+  .hb-detail { display: grid; grid-template-columns: 1.35fr 1fr; }
+  .hb-detail__body { padding: clamp(24px, 3vw, 40px); padding-top: clamp(28px, 4vw, 56px); display: grid; gap: 14px; align-content: start; }
+  .hb-detail__title { font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.08; letter-spacing: -0.025em; font-weight: 700; padding-inline-end: 44px; }
+  .hb:lang(ar) .hb-detail__title { letter-spacing: 0; line-height: 1.35; }
+  .hb-detail__sum { color: var(--muted); }
+  .hb-detail__h3 { font: 500 12px/1 var(--f-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--blue); margin-top: 6px; }
+  .hb-detail .hb-btn { justify-self: start; margin-top: 10px; }
+  .hb-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1.5px solid var(--ink); }
+  .hb-facts div { padding: 12px 0; border-bottom: 1px solid var(--line-2); }
+  .hb-facts div:nth-child(odd) { padding-inline-end: 12px; border-inline-end: 1px solid var(--line-2); }
+  .hb-facts div:nth-child(even) { padding-inline-start: 12px; }
+  .hb-facts dt { font: 500 10.5px/1.2 var(--f-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .hb-facts dd { font-weight: 600; margin-top: 4px; }
+  @media (max-width: 860px) { .hb-detail { grid-template-columns: 1fr; } }
+
+  .hb-ticks { display: grid; gap: 8px; }
+  .hb-ticks li { position: relative; padding-inline-start: 26px; }
+  .hb-ticks li::before {
+    content: ''; position: absolute; inset-inline-start: 0; top: 0.5em; width: 14px; height: 14px;
+    background: var(--yellow); outline: 1.5px solid var(--ink); outline-offset: -1.5px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .hb-ticks li::after {
+    content: ''; position: absolute; inset-inline-start: 4px; top: calc(0.5em + 3px); width: 6px; height: 4px;
+    border-left: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); transform: rotate(-45deg);
+  }
+  .hb:lang(ar) .hb-ticks li::before { top: 0.65em; }
+  .hb:lang(ar) .hb-ticks li::after { top: calc(0.65em + 3px); }
+  .hb-ticks--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 26px; }
+  @media (max-width: 600px) { .hb-ticks--2 { grid-template-columns: 1fr; } }
+
+  /* before / after */
+  .hb-ba {
+    --pos: 50%;
+    position: relative; aspect-ratio: 10 / 7; min-height: 100%; overflow: hidden; background: var(--concrete);
+    border-inline-end: 1.5px solid var(--ink); touch-action: pan-y; cursor: ew-resize; user-select: none;
+  }
+  .hb-ba__layer { position: absolute; inset: 0; }
+  .hb-ba__before { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+  :global([dir='rtl']) .hb-ba__before { clip-path: inset(0 0 0 calc(100% - var(--pos))); }
+  .hb-ba__tag {
+    position: absolute; top: 14px; z-index: 2; padding: 7px 10px; font: 700 11px/1 var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em;
+    pointer-events: none;
+  }
+  .hb:lang(ar) .hb-ba__tag { font-family: var(--f-sans); font-size: 13px; letter-spacing: 0; }
+  .hb-ba__tag--before { inset-inline-start: 14px; background: var(--paper); color: var(--ink); border: 1.5px solid var(--ink); }
+  .hb-ba__tag--after { inset-inline-end: 14px; background: var(--yellow); color: var(--ink); border: 1.5px solid var(--ink); }
+  .hb-ba__handle {
+    position: absolute; top: 0; bottom: 0; inset-inline-start: var(--pos); width: 44px; margin-inline-start: -22px; z-index: 3;
+    display: grid; place-items: center; cursor: ew-resize;
+  }
+  .hb-ba__handle::before { content: ''; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); box-shadow: 0 0 0 1px rgba(247, 246, 242, 0.6); }
+  .hb-ba__knob {
+    position: relative; width: 46px; height: 46px; display: grid; place-items: center;
+    background: var(--yellow); color: var(--ink); border: 2px solid var(--ink); transform: rotate(45deg);
+    transition: transform 0.2s var(--ease);
+  }
+  .hb-ba__knob svg { transform: rotate(-45deg); }
+  .hb-ba.is-drag .hb-ba__knob, .hb-ba__handle:hover .hb-ba__knob { transform: rotate(45deg) scale(1.08); }
+  .hb-ba__handle:focus-visible { outline: none; box-shadow: none; }
+  .hb-ba__handle:focus-visible .hb-ba__knob { outline: 3px solid var(--ink); outline-offset: 3px; background: var(--yellow-2); }
+  @media (max-width: 860px) { .hb-ba { min-height: 0; border-inline-end: 0; border-bottom: 1.5px solid var(--ink); } }
+
+  /* ───────── services page ───────── */
+  .hb-sv {
+    display: grid; grid-template-columns: 200px minmax(0, 1fr) 260px; gap: 36px;
+    padding-block: 48px; border-top: 2px solid var(--ink);
+  }
+  .hb-sv:first-child { margin-top: 56px; }
+  .hb-sv:last-child { margin-bottom: 48px; }
+  .hb-sv__side { display: grid; gap: 18px; align-content: start; color: var(--ink); }
+  .hb-sv__code { font: 700 13px/1 var(--f-mono); color: var(--blue); }
+  .hb-sv__title { font-size: clamp(1.8rem, 3.4vw, 2.6rem); letter-spacing: -0.03em; line-height: 1.05; font-weight: 700; }
+  .hb:lang(ar) .hb-sv__title { letter-spacing: 0; line-height: 1.3; }
+  .hb-sv__text { margin-top: 14px; color: #2d3c52; font-size: 1.05rem; max-width: 58ch; }
+  .hb-sv__h3 { margin: 26px 0 14px; font: 500 12px/1 var(--f-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--blue); }
+  .hb-sv__spec { display: grid; gap: 18px; align-content: start; }
+  .hb-sv__spec dl { border: 1.5px solid var(--ink); background: var(--paper); }
+  .hb-sv__spec dl div { padding: 14px 16px; }
+  .hb-sv__spec dl div + div { border-top: 1px solid var(--line-2); }
+  .hb-sv__spec dt { font: 500 10.5px/1.2 var(--f-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .hb-sv__spec dd { margin-top: 6px; font-weight: 600; }
+  .hb-sv__spec dd strong { font-size: 2rem; letter-spacing: -0.03em; }
+  @media (max-width: 1000px) {
+    .hb-sv { grid-template-columns: 120px minmax(0, 1fr); }
+    .hb-sv__spec { grid-column: 2; grid-template-columns: 1fr auto; align-items: end; }
+  }
+  @media (max-width: 640px) {
+    .hb-sv { grid-template-columns: 1fr; gap: 20px; padding-block: 36px; }
+    .hb-sv__side { grid-template-columns: auto 1fr; align-items: center; }
+    .hb-sv__side :global(svg) { width: 56px; height: 56px; order: -1; }
+    .hb-sv__spec { grid-column: 1; grid-template-columns: 1fr; }
+    .hb-sv__spec .hb-btn { width: 100%; }
+  }
+
+  .hb-std { background: var(--ink); color: var(--paper); }
+  .hb-std__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid rgba(247, 246, 242, 0.25); }
+  .hb-std__item { padding: 26px 24px 8px 0; border-inline-end: 1px solid rgba(247, 246, 242, 0.18); padding-inline: 0 24px; }
+  .hb-std__item + .hb-std__item { padding-inline-start: 24px; }
+  .hb-std__item:last-child { border-inline-end: 0; }
+  .hb-std__n { font: 700 12px/1 var(--f-mono); color: var(--yellow); }
+  .hb-std__item h3 { margin-top: 18px; font-size: 1.3rem; letter-spacing: -0.01em; }
+  .hb-std__item p { margin-top: 10px; color: #b9c6d8; font-size: 0.96rem; }
+  @media (max-width: 900px) {
+    .hb-std__grid { grid-template-columns: 1fr 1fr; }
+    .hb-std__item, .hb-std__item + .hb-std__item { padding-inline: 0 20px; border-inline-end: 0; border-bottom: 1px solid rgba(247, 246, 242, 0.18); padding-bottom: 24px; }
+  }
+  @media (max-width: 560px) { .hb-std__grid { grid-template-columns: 1fr; } }
+
+  .hb-faq { display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; }
+  .hb-faq__list { border-top: 2px solid var(--ink); }
+  .hb-faq__item { border-bottom: 1px solid var(--line-2); }
+  .hb-faq__item summary {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px; padding: 16px 0;
+    font-weight: 600; font-size: 1.12rem; cursor: pointer; list-style: none;
+  }
+  .hb-faq__item summary::-webkit-details-marker { display: none; }
+  .hb-faq__item summary i { position: relative; width: 28px; height: 28px; flex: none; border: 1.5px solid var(--ink); }
+  .hb-faq__item summary i::before, .hb-faq__item summary i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; background: var(--ink); transform: translate(-50%, -50%); transition: transform 0.25s var(--ease); }
+  .hb-faq__item summary i::after { transform: translate(-50%, -50%) rotate(90deg); }
+  .hb-faq__item[open] summary i { background: var(--yellow); }
+  .hb-faq__item[open] summary i::after { transform: translate(-50%, -50%) rotate(0deg); }
+  .hb-faq__item p { padding: 0 0 22px; color: var(--muted); max-width: 62ch; }
+  @media (max-width: 860px) { .hb-faq { grid-template-columns: 1fr; gap: 0; } }
+
+  /* ───────── quote ───────── */
+  .hb-q { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; align-items: start; padding-block: 40px clamp(64px, 8vw, 110px); }
+  .hb-q__form { background: var(--paper); border: 1.5px solid var(--ink); min-width: 0; }
+  .hb-q__steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-bottom: 1.5px solid var(--ink); }
+  .hb-q__steps li + li { border-inline-start: 1px solid var(--line-2); }
+  .hb-q__stepbtn {
+    width: 100%; min-height: 60px; display: grid; gap: 2px; justify-items: start; padding: 10px 14px;
+    background: transparent; border: 0; cursor: pointer; text-align: start; position: relative;
+  }
+  .hb-q__stepbtn::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 4px; background: transparent; }
+  .hb-q__stepbtn:hover { background: var(--concrete); }
+  .hb-q__stepbtn.is-done .hb-q__stepn { color: var(--ink); }
+  .hb-q__stepbtn.is-done::after { background: var(--ink); }
+  .hb-q__stepbtn[aria-current='step'] { background: var(--ink); color: var(--paper); }
+  .hb-q__stepbtn[aria-current='step']::after { background: var(--yellow); }
+  .hb-q__stepbtn[aria-current='step'] .hb-q__stepn { color: var(--yellow); }
+  .hb-q__stepn { font: 700 11px/1 var(--f-mono); color: var(--blue); }
+  .hb-q__stepl { font-weight: 600; font-size: 14px; }
+  @media (max-width: 640px) { .hb-q__stepl { display: none; } .hb-q__stepbtn { justify-items: center; min-height: 48px; padding: 10px 4px; } .hb-q__stepn { font-size: 13px; } }
+
+  .hb-q__step { border: 0; margin: 0; padding: clamp(22px, 3.4vw, 40px); min-width: 0; animation: hb-rise 0.45s var(--ease) both; }
+  .hb-q__count { font: 500 11.5px/1 var(--f-mono); color: var(--blue); text-transform: uppercase; letter-spacing: 0.06em; }
+  .hb:lang(ar) .hb-q__count { letter-spacing: 0; }
+  .hb-q__title { margin-top: 12px; font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -0.025em; line-height: 1.1; font-weight: 700; }
+  .hb:lang(ar) .hb-q__title { letter-spacing: 0; line-height: 1.4; }
+  .hb-q__title:focus { outline: none; }
+  .hb-q__hint { margin-top: 8px; color: var(--muted); }
+
+  .hb-opts { display: grid; gap: 12px; margin-top: 26px; }
+  .hb-opts--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hb-opts--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 1100px) { .hb-opts--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 760px) { .hb-opts--3 { grid-template-columns: 1fr; } }
+  .hb-opt { position: relative; display: block; cursor: pointer; }
+  .hb-opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .hb-opt__box {
+    display: grid; gap: 6px; align-content: start; height: 100%; padding: 18px; background: var(--white);
+    border: 1.5px solid var(--line-2); transition: border-color 0.2s, box-shadow 0.2s var(--ease), transform 0.2s var(--ease);
+  }
+  .hb-opt__box :global(.hb-glyph) { color: var(--ink); margin-bottom: 8px; }
+  .hb-opt:hover .hb-opt__box { border-color: var(--ink); }
+  .hb-opt input:checked + .hb-opt__box { border-color: var(--ink); box-shadow: 5px 5px 0 var(--ink), inset 0 4px 0 var(--yellow); transform: translate(-2px, -2px); }
+  .hb-opt input:focus-visible + .hb-opt__box { outline: 3px solid var(--yellow); outline-offset: 3px; }
+  .hb-opt__name { font-weight: 700; font-size: 1.15rem; }
+  .hb-opt__text { color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
+  .hb-opt__rate { font: 500 12.5px/1.2 var(--f-mono); color: var(--blue); }
+  .hb-opt__eg { margin-top: 6px; font: 500 11.5px/1.35 var(--f-mono); color: var(--ink); padding-top: 10px; border-top: 1px dashed var(--line-2); }
+  .hb-opt__tier { display: flex; gap: 4px; margin-bottom: 6px; }
+  .hb-opt__tier i { width: 22px; height: 8px; border: 1.5px solid var(--ink); }
+  .hb-opt__tier i.on { background: var(--yellow); }
+
+  .hb-area { margin-top: 26px; }
+  .hb-area__read { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .hb-area__lbl { font: 500 12px/1 var(--f-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .hb-area__num { display: inline-flex; align-items: baseline; gap: 8px; border-bottom: 3px solid var(--ink); }
+  .hb-area__num input {
+    width: 4.2ch; border: 0; background: transparent; font-size: clamp(2.6rem, 6vw, 4rem); font-weight: 700; letter-spacing: -0.04em;
+    padding: 0; text-align: end; font-family: 'Space Grotesk', sans-serif; -moz-appearance: textfield; appearance: textfield;
+  }
+  .hb-area__num input::-webkit-inner-spin-button, .hb-area__num input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .hb-area__num span { font: 600 1.2rem/1 var(--f-mono); }
+  .hb-range { margin-top: 22px; }
+  .hb-range input {
+    --fill: 50%;
+    width: 100%; height: 44px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer;
+  }
+  .hb-range input::-webkit-slider-runnable-track {
+    height: 10px; border: 1.5px solid var(--ink);
+    background: linear-gradient(90deg, var(--yellow) var(--fill), var(--white) var(--fill));
+  }
+  :global([dir='rtl']) .hb-range input::-webkit-slider-runnable-track { background: linear-gradient(270deg, var(--yellow) var(--fill), var(--white) var(--fill)); }
+  .hb-range input::-moz-range-track { height: 10px; border: 1.5px solid var(--ink); background: var(--white); }
+  .hb-range input::-moz-range-progress { height: 10px; background: var(--yellow); border: 1.5px solid var(--ink); }
+  .hb-range input::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10.5px; background: var(--ink); border: 3px solid var(--yellow);
+    box-shadow: 0 0 0 1.5px var(--ink); transform: rotate(45deg);
+  }
+  .hb-range input::-moz-range-thumb { width: 22px; height: 22px; background: var(--ink); border: 3px solid var(--yellow); border-radius: 0; transform: rotate(45deg); }
+  .hb-range input:focus-visible { outline: none; box-shadow: none; }
+  .hb-range input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 1.5px var(--ink), 0 0 0 6px rgba(245, 183, 0, 0.55); }
+  .hb-range__scale { display: flex; justify-content: space-between; font: 500 11px/1 var(--f-mono); color: var(--muted); margin-top: 4px; }
+  .hb-area__plbl { margin-top: 26px; font: 500 12px/1 var(--f-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .hb-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .hb-chip--preset { display: inline-grid; gap: 2px; justify-items: start; text-align: start; padding: 10px 16px; background: var(--white); }
+  .hb-chip--preset small { font: 400 11px/1 var(--f-mono); opacity: 0.75; }
+
+  .hb-checks { display: grid; gap: 10px; margin-top: 26px; }
+  .hb-check {
+    position: relative; display: grid; grid-template-columns: 28px 1fr auto; gap: 14px; align-items: center;
+    padding: 16px 18px; background: var(--white); border: 1.5px solid var(--line-2); cursor: pointer; min-height: 64px;
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+  .hb-check:hover { border-color: var(--ink); }
+  .hb-check input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .hb-check__box { width: 26px; height: 26px; border: 2px solid var(--ink); display: grid; place-items: center; color: transparent; background: var(--white); }
+  .hb-check input:checked ~ .hb-check__box { background: var(--yellow); color: var(--ink); }
+  .hb-check:has(input:checked) { border-color: var(--ink); background: #fffbea; }
+  .hb-check input:focus-visible ~ .hb-check__box { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .hb-check__txt { display: grid; gap: 2px; }
+  .hb-check__name { font-weight: 700; }
+  .hb-check__desc { color: var(--muted); font-size: 0.92rem; }
+  .hb-check__price { font: 600 13px/1 var(--f-mono); white-space: nowrap; direction: ltr; }
+  @media (max-width: 560px) { .hb-check { grid-template-columns: 28px 1fr; } .hb-check__price { grid-column: 2; } }
+
+  .hb-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
+  .hb-field { display: grid; gap: 6px; align-content: start; }
+  .hb-field--full { grid-column: 1 / -1; }
+  .hb-field label { font-weight: 600; font-size: 0.95rem; }
+  .hb-field input, .hb-field select, .hb-field textarea {
+    width: 100%; min-height: 50px; padding: 12px 14px; background: var(--white); border: 1.5px solid var(--line-2); border-radius: 0;
+    font-size: 16px; transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .hb:lang(ar) .hb-field input[dir='ltr'] { text-align: end; }
+  .hb-field textarea { resize: vertical; min-height: 90px; }
+  .hb-field input:hover, .hb-field select:hover, .hb-field textarea:hover { border-color: var(--ink); }
+  .hb-field input:focus-visible, .hb-field select:focus-visible, .hb-field textarea:focus-visible { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--yellow); border-radius: 0; }
+  .hb-field [aria-invalid='true'] { border-color: #b3261e; box-shadow: inset 4px 0 0 #b3261e; }
+  .hb-field__hint { font: 400 11.5px/1.3 var(--f-mono); color: var(--muted); }
+  .hb-err { color: #b3261e; font-size: 0.9rem; font-weight: 600; display: flex; gap: 6px; align-items: center; }
+  .hb-err::before { content: '!'; display: inline-grid; place-items: center; width: 16px; height: 16px; background: #b3261e; color: #fff; font: 700 11px/1 var(--f-mono); }
+  @media (max-width: 600px) { .hb-fields { grid-template-columns: 1fr; } }
+
+  .hb-q__nav {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 18px clamp(22px, 3.4vw, 40px); border-top: 1.5px solid var(--ink); background: var(--concrete);
+  }
+  .hb-q__nav [data-next], .hb-q__nav [data-submit] { margin-inline-start: auto; }
+  .hb-q__mini { display: none; font: 700 15px/1 var(--f-mono); direction: ltr; }
+  .hb-q__mini small { font-weight: 500; font-size: 11px; color: var(--muted); }
+
+  .hb-panel {
+    position: sticky; top: 96px; background: var(--ink); color: var(--paper); padding: 26px;
+    border: 1.5px solid var(--ink); box-shadow: 10px 10px 0 var(--yellow);
+  }
+  .hb-panel__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .hb-panel__label { font: 500 12px/1 var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: #9fb7d9; }
+  .hb-panel__badge { font: 700 10.5px/1 var(--f-mono); text-transform: uppercase; letter-spacing: 0.06em; padding: 6px 8px; background: var(--yellow); color: var(--ink); }
+  .hb:lang(ar) .hb-panel__label, .hb:lang(ar) .hb-panel__badge { letter-spacing: 0; font-family: var(--f-sans); font-size: 12.5px; }
+  .hb-panel__rlabel { margin-top: 22px; color: #b9c6d8; font-size: 0.92rem; }
+  .hb-panel__range { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 6px; direction: ltr; justify-content: flex-start; }
+  :global([dir='rtl']) .hb-panel__range { justify-content: flex-end; }
+  .hb-panel__num { font-family: 'Space Grotesk', sans-serif; font-size: clamp(2rem, 3.2vw, 2.55rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .hb-panel__dash { font-size: 1.6rem; color: var(--yellow); }
+  .hb-panel__cur { font: 600 13px/1 var(--f-mono); color: var(--yellow); }
+  .hb:lang(ar) .hb-panel__cur { font-family: var(--f-sans); font-size: 15px; }
+  .hb-panel__bar { position: relative; height: 12px; margin-top: 18px; border-inline: 1.5px solid var(--yellow); }
+  .hb-panel__bar span { position: absolute; inset-inline: 0; top: 50%; border-top: 1px dashed rgba(245, 183, 0, 0.8); }
+  .hb-panel__dur { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; padding-block: 12px; border-block: 1px solid rgba(247, 246, 242, 0.18); font-size: 0.93rem; color: #b9c6d8; }
+  .hb-panel__dur strong { color: var(--paper); }
+  .hb-panel__table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 0.9rem; }
+  .hb-panel__table caption { text-align: start; font: 500 11px/1 var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: #9fb7d9; padding-bottom: 10px; }
+  .hb:lang(ar) .hb-panel__table caption { letter-spacing: 0; font-family: var(--f-sans); font-size: 12.5px; }
+  .hb-panel__table :global(th), .hb-panel__table :global(td) { padding: 9px 0; border-bottom: 1px solid rgba(247, 246, 242, 0.12); vertical-align: top; }
+  .hb-panel__table :global(th) { text-align: start; font-weight: 500; }
+  .hb-panel__table :global(th small) { display: block; font: 400 11px/1.3 var(--f-mono); color: #8ea2bd; margin-top: 2px; direction: ltr; text-align: start; unicode-bidi: plaintext; }
+  .hb-panel__table :global(td) { text-align: end; font: 500 13px/1.4 var(--f-mono); white-space: nowrap; padding-inline-start: 12px; }
+  .hb-panel__table :global(tr.is-new) { animation: hb-row 0.5s var(--ease); }
+  .hb-panel__table tfoot th, .hb-panel__table tfoot td { border-bottom: 0; border-top: 1.5px solid var(--yellow); padding-top: 12px; font-weight: 700; color: var(--paper); }
+  .hb-panel__table :global(.hb-empty) { color: #8ea2bd; font-style: italic; }
+  .hb-panel__disc { margin-top: 16px; font-size: 0.82rem; color: #9fb0c8; line-height: 1.55; padding-inline-start: 12px; border-inline-start: 3px solid var(--yellow); }
+  @keyframes hb-row { from { background: rgba(245, 183, 0, 0.3); } }
+
+  @media (max-width: 1000px) {
+    .hb-q { grid-template-columns: 1fr; }
+    .hb-panel { position: static; }
+    .hb-q__mini { display: block; }
+  }
+  @media (max-width: 480px) {
+    .hb-q__nav { padding-inline: 16px; }
+    .hb-q__nav .hb-btn { padding-inline: 14px; }
+    .hb-q__mini { order: -1; width: 100%; text-align: center; padding-bottom: 6px; }
+    :global([dir='rtl']) .hb-q__mini { text-align: center; }
+  }
+  @media (max-width: 640px) { .hb-panel { box-shadow: 6px 6px 0 var(--yellow); margin-inline-end: 6px; } }
+
+  /* ───────── footer ───────── */
+  .hb-foot { background: #0d1a2c; color: #c8d2e0; padding-top: clamp(56px, 8vw, 96px); overflow: hidden; }
+  .hb-foot__top { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 36px; }
+  .hb-logo--light { color: var(--paper); }
+  .hb-foot__tag { margin-top: 18px; max-width: 34ch; color: #9fb0c8; }
+  .hb-foot__h { font: 500 11.5px/1 var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--yellow); margin-bottom: 14px; }
+  .hb:lang(ar) .hb-foot__h { letter-spacing: 0; font-family: var(--f-sans); font-size: 13px; }
+  .hb-foot__h--2 { margin-top: 26px; }
+  .hb-foot__col li, .hb-foot__col address span { display: block; font-style: normal; line-height: 1.8; white-space: pre-wrap; }
+  .hb-foot a { text-decoration: none; display: inline-flex; min-height: 44px; align-items: center; }
+  .hb-foot a:hover { color: var(--yellow); }
+  .hb-foot__social { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+  .hb-foot__social a { text-decoration: underline; text-decoration-color: rgba(245, 183, 0, 0.6); text-underline-offset: 5px; }
+  .hb-foot__big {
+    margin-top: clamp(48px, 7vw, 90px); font-size: clamp(3.6rem, 13.5vw, 12.5rem); font-weight: 700; letter-spacing: -0.05em; line-height: 0.82;
+    color: transparent; -webkit-text-stroke: 1.5px rgba(159, 183, 217, 0.35); white-space: nowrap; user-select: none;
+  }
+  .hb:lang(ar) .hb-foot__big { letter-spacing: 0; line-height: 1.1; font-size: clamp(3.4rem, 12vw, 11rem); }
+  .hb-foot__bot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-block: 22px 80px; border-top: 1px solid rgba(247, 246, 242, 0.12); font: 400 12px/1.5 var(--f-mono); color: #8ea2bd; }
+  .hb-foot__top-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; background: transparent; border: 1px solid rgba(247, 246, 242, 0.3); color: var(--paper); cursor: pointer; font: 500 12px/1 var(--f-mono); }
+  .hb-foot__top-btn:hover { background: var(--yellow); color: var(--ink); border-color: var(--yellow); }
+  @media (max-width: 900px) { .hb-foot__top { grid-template-columns: 1fr 1fr; } .hb-foot__brand { grid-column: 1 / -1; } }
+  @media (max-width: 520px) { .hb-foot__top { grid-template-columns: 1fr; } }
+
+  /* ───────── responsive hero ───────── */
+  @media (max-width: 980px) {
+    .hb-hero__grid { grid-template-columns: 1fr; }
+    .hb-sheet { margin-inline-end: 10px; }
+    .hb-hero__title { font-size: clamp(2.3rem, 9.6vw, 5rem); }
+    .hb:lang(ar) .hb-hero__title { font-size: clamp(2.2rem, 9vw, 4.6rem); }
+  }
+  @media (max-width: 560px) {
+    .hb-tblock { grid-template-columns: repeat(3, 1fr); }
+    .hb-tblock__cell--wide { grid-column: 1 / -1; border-inline-end: 0; border-bottom: 1px solid var(--line-2); }
+    .hb-tblock__legend { grid-column: 1 / -1; border-top: 1px solid var(--line-2); }
+    .hb-tblock__cell:nth-child(4) { border-inline-end: 0; }
+    .hb-actions .hb-btn { width: 100%; }
+    .hb-sheet { box-shadow: 6px 6px 0 var(--ink); margin-inline-end: 6px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hb *, .hb *::before, .hb *::after { animation-duration: 0.001ms !important; animation-delay: 0s !important; transition-duration: 0.001ms !important; }
+    .hb-tape__track { animation: none !important; }
+    .hb-modal[open] { animation: none; }
+  }
+</style>
+
+<script>
+  import { content } from './content';
+  import { loadEstimates, addEstimate, removeEstimate, type SavedEstimate } from './estimates';
+  import { renderSaved, renderSheet, type Labels, type ListHandlers } from './saved';
+  import { initAttachments } from './attach';
+  import { estimate, sizes, rates, extraPricing, projectTypes, extras as extraKeys, type ProjectType, type Finish, type Extra } from './pricing';
+
+  type Notice = (title: string, body: string, preview?: string) => void;
+
+  const root = document.querySelector<HTMLElement>('[data-hb]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const lang = root.dataset.lang === 'ar' ? 'ar' : 'en';
+    const t = content[lang];
+    const rtl = document.documentElement.dir === 'rtl';
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
+    const notice: Notice = (title, body, preview) => {
+      const fn = (window as unknown as { nbDemoNotice?: Notice }).nbDemoNotice;
+      if (fn) fn(title, body, preview);
+      else alert(`${title}\n\n${body}${preview ? `\n\n${preview}` : ''}`);
+    };
+    const $ = <T extends Element = HTMLElement>(sel: string, el: ParentNode = root) => el.querySelector<T>(sel);
+    const $$ = <T extends Element = HTMLElement>(sel: string, el: ParentNode = root) => [...el.querySelectorAll<T>(sel)];
+
+    /* ── mobile menu ── */
+    const head = $('[data-head]')!;
+    const menuBtn = $<HTMLButtonElement>('[data-menu-btn]')!;
+    const menuLabel = $('[data-menu-label]')!;
+    const setMenu = (open: boolean) => {
+      head.classList.toggle('is-open', open);
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuLabel.textContent = open ? t.nav.close : t.nav.menu;
+    };
+    menuBtn.addEventListener('click', () => setMenu(!head.classList.contains('is-open')));
+    $$('[data-close-menu]').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && head.classList.contains('is-open')) {
+        setMenu(false);
+        menuBtn.focus();
+      }
+    });
+    window.matchMedia('(min-width: 901px)').addEventListener('change', (m) => m.matches && setMenu(false));
+
+    /* ── contact actions (demo notices) ── */
+    $$('[data-contact]').forEach((a) =>
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        const kind = a.dataset.contact;
+        if (kind === 'call') notice(t.demo.callTitle, t.demo.callBody);
+        else if (kind === 'email') notice(t.demo.emailTitle, t.demo.emailBody);
+        else notice(`${t.demo.socialTitle} — ${a.textContent?.trim() ?? ''}`, t.demo.socialBody);
+      })
+    );
+    $('[data-to-top]')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
+
+    /* ── stats count-up ── */
+    const counters = $$('[data-count-to]');
+    const countUp = (el: HTMLElement) => {
+      const to = Number(el.dataset.countTo);
+      if (reduce) return void (el.textContent = fmt(to));
+      const t0 = performance.now();
+      const dur = 1400;
+      const step = (now: number) => {
+        const k = Math.min(1, (now - t0) / dur);
+        el.textContent = fmt(to * (1 - Math.pow(1 - k, 4)));
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    if ('IntersectionObserver' in window) {
+      if (!reduce) counters.forEach((c) => (c.textContent = '0'));
+      const io = new IntersectionObserver(
+        (entries) => entries.forEach((en) => {
+          if (en.isIntersecting) {
+            countUp(en.target as HTMLElement);
+            io.unobserve(en.target);
+          }
+        }),
+        { threshold: 0.6 }
+      );
+      counters.forEach((c) => io.observe(c));
+    }
+
+    /* ── router ── */
+    const views = $$('[data-view]');
+    const navLinks = $$<HTMLAnchorElement>('[data-navlink]');
+    const routes = ['home', 'projects', 'services', 'quote'];
+    const plan = $('[data-plan]');
+    let current = '';
+
+    const replay = (el: Element | null, cls: string) => {
+      if (!el) return;
+      el.classList.remove(cls);
+      void (el as HTMLElement).offsetWidth;
+      el.classList.add(cls);
+    };
+
+    function route() {
+      const h = location.hash;
+      const isRoute = !h || h === '#' || h.startsWith('#/');
+      if (!isRoute && current) return; // in-page anchor such as the skip link
+      const [v0 = '', param = ''] = (isRoute ? h : '').replace(/^#\/?/, '').split('/');
+      const view = routes.includes(v0) ? v0 : v0 ? 'notfound' : 'home';
+
+      if (view !== current) {
+        views.forEach((el) => (el.hidden = el.dataset.view !== view));
+        navLinks.forEach((a) => (a.dataset.navlink === view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        const el = views.find((x) => x.dataset.view === view);
+        replay(el ?? null, 'is-enter');
+        if (view === 'home') replay(plan, 'is-drawing');
+        if (current) $('#hb-main')?.focus({ preventScroll: true });
+        current = view;
+      }
+      if (view === 'projects' && param) openProject(param);
+      else if (modal.open) modal.close();
+      if (view === 'quote' && param && (projectTypes as string[]).includes(param)) {
+        setType(param as ProjectType);
+        showStep(2, false);
+      }
+    }
+
+    /* ── project filters ── */
+    const chips = $$<HTMLButtonElement>('[data-filter]');
+    const cards = $$('[data-card]');
+    const countEl = $('[data-pcount]');
+    chips.forEach((ch) =>
+      ch.addEventListener('click', () => {
+        const f = ch.dataset.filter;
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === ch)));
+        let n = 0;
+        cards.forEach((card) => {
+          const show = f === 'all' || card.dataset.cat === f;
+          card.hidden = !show;
+          if (show) {
+            card.style.setProperty('--i', String(n++));
+            replay(card, 'is-in');
+          }
+        });
+        if (countEl) countEl.textContent = String(n);
+      })
+    );
+
+    /* ── project modal + before/after ── */
+    const modal = $<HTMLDialogElement>('[data-modal]')!;
+    const modalBody = $('[data-modal-body]', modal)!;
+    const store = $('[data-store]')!;
+    function openProject(id: string) {
+      const node = $(`[data-detail="${CSS.escape(id)}"]`);
+      if (!node) return;
+      // move (not clone) the detail into the dialog so SVG ids stay unique
+      [...modalBody.children].forEach((c) => {
+        $('[data-detail-title]', c)?.removeAttribute('id');
+        store.append(c);
+      });
+      $('[data-detail-title]', node)?.setAttribute('id', 'hb-modal-title');
+      modalBody.append(node);
+      const ba = $('[data-ba]', node);
+      if (ba) {
+        if (!ba.dataset.ready) initBA(ba);
+        ba.dataset.ready = '1';
+        resetBA.get(ba)?.();
+      }
+      if (!modal.open) modal.showModal();
+      modal.scrollTop = 0;
+    }
+    const resetBA = new Map<HTMLElement, () => void>();
+    $('[data-modal-close]', modal)?.addEventListener('click', () => modal.close());
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.close();
+    });
+    modal.addEventListener('close', () => {
+      if (location.hash.startsWith('#/projects/')) history.replaceState(null, '', '#/projects');
+    });
+
+    function initBA(ba: HTMLElement) {
+      const handle = $('[data-ba-handle]', ba)!;
+      let pos = 50;
+      const set = (v: number) => {
+        pos = Math.max(0, Math.min(100, v));
+        ba.style.setProperty('--pos', `${pos}%`);
+        handle.setAttribute('aria-valuenow', String(Math.round(pos)));
+        handle.setAttribute('aria-valuetext', `${t.projects.detail.before} ${Math.round(pos)}% · ${t.projects.detail.after} ${100 - Math.round(pos)}%`);
+      };
+      const fromX = (x: number) => {
+        const r = ba.getBoundingClientRect();
+        const f = (x - r.left) / r.width;
+        set((rtl ? 1 - f : f) * 100);
+      };
+      let drag = false;
+      ba.addEventListener('pointerdown', (e) => {
+        drag = true;
+        ba.setPointerCapture(e.pointerId);
+        ba.classList.add('is-drag');
+        fromX(e.clientX);
+        handle.focus({ preventScroll: true });
+      });
+      ba.addEventListener('pointermove', (e) => drag && fromX(e.clientX));
+      const end = () => {
+        drag = false;
+        ba.classList.remove('is-drag');
+      };
+      ba.addEventListener('pointerup', end);
+      ba.addEventListener('pointercancel', end);
+      handle.addEventListener('keydown', (e) => {
+        const step = e.shiftKey ? 10 : 2;
+        const dir = rtl ? -1 : 1; // arrows move the handle visually
+        let v = pos;
+        switch (e.key) {
+          case 'ArrowRight': v += step * dir; break;
+          case 'ArrowLeft': v -= step * dir; break;
+          case 'ArrowUp': v += step; break;
+          case 'ArrowDown': v -= step; break;
+          case 'PageUp': v += 10; break;
+          case 'PageDown': v -= 10; break;
+          case 'Home': v = 0; break;
+          case 'End': v = 100; break;
+          default: return;
+        }
+        e.preventDefault();
+        set(v);
+      });
+      // reset to the middle, with a gentle hint that the divider moves
+      resetBA.set(ba, () => {
+        set(50);
+        if (reduce) return;
+        setTimeout(() => {
+          const t0 = performance.now();
+          const wiggle = (now: number) => {
+            const k = Math.min(1, (now - t0) / 1100);
+            if (drag) return;
+            set(50 + Math.sin(k * Math.PI * 2) * 14 * (1 - k));
+            if (k < 1) requestAnimationFrame(wiggle);
+          };
+          requestAnimationFrame(wiggle);
+        }, 350);
+      });
+    }
+
+    /* ── quote estimator ── */
+    const form = $<HTMLFormElement>('[data-qform]')!;
+    const state = {
+      type: 'kitchen' as ProjectType,
+      area: sizes.kitchen.def,
+      finish: 'premium' as Finish,
+      extras: new Set<Extra>(['demo']),
+    };
+    let step = 1;
+    const steps = $$('[data-step]', form);
+    const stepBtns = $$<HTMLButtonElement>('[data-goto]', form);
+    const backBtn = $<HTMLButtonElement>('[data-back]', form)!;
+    const nextBtn = $<HTMLButtonElement>('[data-next]', form)!;
+    const submitBtn = $<HTMLButtonElement>('[data-submit]', form)!;
+    const range = $<HTMLInputElement>('[data-area-range]', form)!;
+    const num = $<HTMLInputElement>('[data-area-num]', form)!;
+
+    function showStep(n: number, focus = true) {
+      step = Math.max(1, Math.min(5, n));
+      steps.forEach((s) => (s.hidden = Number(s.dataset.step) !== step));
+      stepBtns.forEach((b) => {
+        const i = Number(b.dataset.goto);
+        if (i === step) b.setAttribute('aria-current', 'step');
+        else b.removeAttribute('aria-current');
+        b.classList.toggle('is-done', i < step);
+      });
+      backBtn.disabled = step === 1;
+      nextBtn.hidden = step === 5;
+      submitBtn.hidden = step !== 5;
+      if (focus) {
+        const title = $('[data-step-title]', steps[step - 1]);
+        title?.focus({ preventScroll: true });
+        const top = form.getBoundingClientRect().top;
+        if (top < 0) window.scrollTo({ top: window.scrollY + top - 90, behavior: reduce ? 'auto' : 'smooth' });
+      }
+    }
+    stepBtns.forEach((b) => b.addEventListener('click', () => showStep(Number(b.dataset.goto))));
+    backBtn.addEventListener('click', () => showStep(step - 1));
+    nextBtn.addEventListener('click', () => showStep(step + 1));
+
+    function setArea(v: number, fromNum = false) {
+      const s = sizes[state.type];
+      const clamped = Math.max(s.min, Math.min(s.max, v));
+      state.area = Math.round(clamped / s.step) * s.step;
+      range.value = String(state.area);
+      if (!fromNum) num.value = String(state.area);
+      range.style.setProperty('--fill', `${((state.area - s.min) / (s.max - s.min)) * 100}%`);
+      $$<HTMLButtonElement>('[data-preset]', form).forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.preset) === state.area && !b.closest('[hidden]'))));
+      update();
+    }
+
+    function setType(type: ProjectType) {
+      state.type = type;
+      const radio = $<HTMLInputElement>(`input[name="type"][value="${type}"]`, form);
+      if (radio) radio.checked = true;
+      const s = sizes[type];
+      [range, num].forEach((el) => {
+        el.min = String(s.min);
+        el.max = String(s.max);
+        el.step = String(s.step);
+      });
+      $('[data-area-min]', form)!.textContent = String(s.min);
+      $('[data-area-max]', form)!.textContent = `${s.max} ${t.quote.s2.unit}`;
+      $$('[data-presets]', form).forEach((g) => (g.hidden = g.dataset.presets !== type));
+      setArea(s.def);
+    }
+
+    $$<HTMLInputElement>('input[name="type"]', form).forEach((r) => r.addEventListener('change', () => setType(r.value as ProjectType)));
+    $$<HTMLInputElement>('input[name="finish"]', form).forEach((r) =>
+      r.addEventListener('change', () => {
+        state.finish = r.value as Finish;
+        update();
+      })
+    );
+    $$<HTMLInputElement>('input[name="extra"]', form).forEach((c) =>
+      c.addEventListener('change', () => {
+        if (c.checked) state.extras.add(c.value as Extra);
+        else state.extras.delete(c.value as Extra);
+        update(c.checked ? (c.value as Extra) : undefined);
+      })
+    );
+    range.addEventListener('input', () => setArea(Number(range.value)));
+    num.addEventListener('input', () => {
+      const v = Number(num.value);
+      const s = sizes[state.type];
+      if (Number.isFinite(v) && v >= s.min && v <= s.max) setArea(v, true);
+    });
+    num.addEventListener('change', () => setArea(Number(num.value) || sizes[state.type].def));
+    $$<HTMLButtonElement>('[data-preset]', form).forEach((b) => b.addEventListener('click', () => setArea(Number(b.dataset.preset))));
+
+    // animated numbers
+    const tw = new Map<HTMLElement, { v: number; raf: number }>();
+    function tween(el: HTMLElement | null, to: number) {
+      if (!el) return;
+      const st = tw.get(el) ?? { v: Number((el.textContent || '0').replace(/[^\d.]/g, '')) || 0, raf: 0 };
+      cancelAnimationFrame(st.raf);
+      const from = st.v;
+      tw.set(el, st);
+      if (reduce || from === to) {
+        st.v = to;
+        el.textContent = fmt(to);
+        return;
+      }
+      const t0 = performance.now();
+      const dur = 650;
+      const frame = (now: number) => {
+        const k = Math.min(1, (now - t0) / dur);
+        st.v = from + (to - from) * (1 - Math.pow(1 - k, 3));
+        el.textContent = fmt(st.v);
+        if (k < 1) st.raf = requestAnimationFrame(frame);
+      };
+      st.raf = requestAnimationFrame(frame);
+    }
+
+    const rowsEl = $('[data-rows]', root)!;
+    const live = $('[data-live]', root)!;
+    let liveTimer = 0;
+    let last = estimate(state.type, state.area, state.finish, [...state.extras]);
+
+    function row(label: string, detail: string, amount: string, isNew = false, empty = false) {
+      const tr = document.createElement('tr');
+      if (isNew) tr.className = 'is-new';
+      const th = document.createElement('th');
+      th.scope = 'row';
+      th.textContent = label;
+      if (empty) th.className = 'hb-empty';
+      if (detail) {
+        const sm = document.createElement('small');
+        sm.textContent = detail;
+        th.append(sm);
+      }
+      const td = document.createElement('td');
+      td.textContent = amount;
+      tr.append(th, td);
+      return tr;
+    }
+
+    function update(added?: Extra) {
+      const chosen = extraKeys.filter((k) => state.extras.has(k));
+      const e = estimate(state.type, state.area, state.finish, chosen);
+      last = e;
+      tween($('[data-low]'), e.low);
+      tween($('[data-high]'), e.high);
+      tween($('[data-total]'), e.total);
+      tween($('[data-mini-low]'), e.low);
+      tween($('[data-mini-high]'), e.high);
+      $('[data-weeks]')!.textContent = `${e.weeks[0]}–${e.weeks[1]}`;
+
+      const rate = rates[state.type][state.finish];
+      const rows: HTMLTableRowElement[] = [row(t.quote.panel.base, `${state.area} m² × ${rate} JOD`, fmt(e.base))];
+      if (!e.extras.length) rows.push(row(t.quote.panel.none, '', '—', false, true));
+      e.extras.forEach((x) => rows.push(row(t.quote.s4.extras[x.key].name, '', `+${fmt(x.amount)}`, x.key === added)));
+      rows.push(row(t.quote.panel.supervision, '', `+${fmt(e.supervision)}`));
+      rowsEl.replaceChildren(...rows);
+
+      // per-option hints
+      (Object.keys(rates[state.type]) as Finish[]).forEach((f) => {
+        const el = $(`[data-rate="${f}"]`, form);
+        if (el) el.textContent = String(rates[state.type][f]);
+      });
+      extraKeys.forEach((k) => {
+        const p = extraPricing[k];
+        const el = $(`[data-extra-price="${k}"]`, form);
+        if (el) el.textContent = fmt(Math.max(p.min, p.perM2 * state.area + p.flat[state.type]));
+      });
+
+      clearTimeout(liveTimer);
+      liveTimer = window.setTimeout(() => {
+        live.textContent = `${t.quote.panel.range}: ${fmt(e.low)} – ${fmt(e.high)} ${t.quote.panel.currency}. ${t.quote.panel.duration}: ${e.weeks[0]}–${e.weeks[1]} ${t.quote.panel.weeks}.`;
+      }, 700);
+    }
+
+    /* ── photo attachments (images only, previews, no upload) ── */
+    const attach = initAttachments(form, t.quote.attach);
+
+    /* ── saved estimates + printable summary ── */
+    const svLabels: Labels = {
+      locale: lang === 'ar' ? 'ar-JO' : 'en-GB',
+      currency: t.quote.panel.currency,
+      weeks: t.quote.panel.weeks,
+      unit: t.quote.s2.unit,
+      typeName: (k) => t.quote.s1.types[k].name,
+      finishName: (k) => t.quote.s3.levels[k].name,
+      extraName: (k) => t.quote.s4.extras[k].name,
+      notice: t.quote.notice,
+      panel: t.quote.panel,
+      saved: t.quote.saved,
+      sheet: t.quote.sheet,
+    };
+    const listEl = $('[data-saved-list]', root)!;
+    const emptyEl = $('[data-saved-empty]', root)!;
+    const sheetEl = $('[data-print-sheet]', root)!;
+    const toast = $('[data-saved-status]', root)!;
+    const saveBtn = $<HTMLButtonElement>('[data-save]', root)!;
+    const saveLabel = $('[data-save-label]', root)!;
+    const printBtn = $<HTMLButtonElement>('[data-print-now]', root)!;
+    const chosenExtras = () => extraKeys.filter((k) => state.extras.has(k));
+    let saved = loadEstimates();
+    let pendingRemove: string | null = null;
+    let toastTimer = 0;
+    const announce = (msg: string) => {
+      toast.textContent = msg;
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => (toast.textContent = ''), 2800);
+    };
+    const printSheet = (e: SavedEstimate) => {
+      renderSheet(sheetEl, e, svLabels);
+      window.print();
+    };
+    const handlers: ListHandlers = {
+      onLoad: (e) => {
+        setType(e.type);
+        setArea(e.area);
+        state.finish = e.finish;
+        state.extras = new Set(e.extras);
+        $$<HTMLInputElement>('input[name="finish"]', form).forEach((r) => (r.checked = r.value === e.finish));
+        $$<HTMLInputElement>('input[name="extra"]', form).forEach((c) => (c.checked = state.extras.has(c.value as Extra)));
+        update();
+        showStep(1);
+        announce(t.quote.saved.loaded);
+      },
+      onPrint: (e) => printSheet(e),
+      onRemove: (e) => {
+        if (pendingRemove !== e.id) {
+          // first click asks for confirmation; the prompt resets after a few seconds
+          pendingRemove = e.id;
+          renderList();
+          window.setTimeout(() => {
+            if (pendingRemove === e.id) {
+              pendingRemove = null;
+              renderList();
+            }
+          }, 4000);
+          return;
+        }
+        pendingRemove = null;
+        saved = removeEstimate(saved, e.id);
+        announce(t.quote.saved.removed);
+        renderList();
+      },
+    };
+    const renderList = () => renderSaved(listEl, emptyEl, saved, svLabels, handlers, pendingRemove);
+
+    saveBtn.addEventListener('click', () => {
+      saveBtn.disabled = true;
+      saveBtn.setAttribute('aria-busy', 'true');
+      saveLabel.textContent = t.quote.saving;
+      window.setTimeout(
+        () => {
+          saved = addEstimate(saved, { type: state.type, area: state.area, finish: state.finish, extras: chosenExtras(), estimate: last });
+          saveBtn.disabled = false;
+          saveBtn.removeAttribute('aria-busy');
+          saveLabel.textContent = t.quote.save;
+          announce(t.quote.saveDone);
+          renderList();
+        },
+        reduce ? 0 : 450
+      );
+    });
+    printBtn.addEventListener('click', () =>
+      printSheet({ id: 'draft', savedAt: new Date().toISOString(), type: state.type, area: state.area, finish: state.finish, extras: chosenExtras(), estimate: last })
+    );
+    renderList();
+
+    // contact + submit
+    const fields = {
+      name: $<HTMLInputElement>('#hb-f-name', form)!,
+      phone: $<HTMLInputElement>('#hb-f-phone', form)!,
+      district: $<HTMLInputElement>('#hb-f-district', form)!,
+    };
+    const checks: Record<keyof typeof fields, (v: string) => boolean> = {
+      name: (v) => v.trim().length >= 2,
+      phone: (v) => /^(?:\+?962|00962|0)?7[789]\d{7}$/.test(v.replace(/[\s\-().]/g, '')),
+      district: (v) => v.trim().length >= 2,
+    };
+    const setErr = (k: keyof typeof fields, bad: boolean) => {
+      fields[k].setAttribute('aria-invalid', String(bad));
+      const err = $(`#hb-e-${k}`, form);
+      if (err) err.hidden = !bad;
+    };
+    (Object.keys(fields) as (keyof typeof fields)[]).forEach((k) => {
+      fields[k].addEventListener('blur', () => fields[k].value && setErr(k, !checks[k](fields[k].value)));
+      fields[k].addEventListener('input', () => fields[k].getAttribute('aria-invalid') === 'true' && checks[k](fields[k].value) && setErr(k, false));
+    });
+
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      if (step < 5) return showStep(step + 1);
+      const bad = (Object.keys(fields) as (keyof typeof fields)[]).filter((k) => {
+        const isBad = !checks[k](fields[k].value);
+        setErr(k, isBad);
+        return isBad;
+      });
+      if (bad.length) return void fields[bad[0]].focus();
+
+      const n = t.quote.notice;
+      const fd = new FormData(form);
+      const e = last;
+      const ex = extraKeys.filter((k) => state.extras.has(k)).map((k) => t.quote.s4.extras[k].name);
+      const notes = String(fd.get('notes') || '').trim();
+      const sep = lang === 'ar' ? '، ' : ', ';
+      const lines = [
+        n.heading,
+        '────────────────────',
+        `${n.project}: ${t.quote.s1.types[state.type].name}`,
+        `${n.area}: ${state.area} ${t.quote.s2.unit}`,
+        `${n.finish}: ${t.quote.s3.levels[state.finish].name}`,
+        `${n.extras}: ${ex.length ? ex.join(sep) : n.none}`,
+        `${n.estimate}: ${fmt(e.low)} – ${fmt(e.high)} ${t.quote.panel.currency}`,
+        `${n.duration}: ${e.weeks[0]}–${e.weeks[1]} ${t.quote.panel.weeks}`,
+        '────────────────────',
+        `${n.contact}: ${fields.name.value.trim()} · ⁦${fields.phone.value.trim()}⁩`,
+        `${n.location}: ${fields.district.value.trim()}`,
+        `${n.visit}: ${fd.get('day')}${sep}${fd.get('time')}`,
+        `${n.notes}: ${notes || n.none}`,
+        `${t.quote.attach.label}: ${attach.count() ? `${attach.count()} ${t.quote.attach.count}` : n.none}`,
+      ];
+      notice(n.title, n.body, lines.join('\n'));
+    });
+
+    /* ── boot ── */
+    window.addEventListener('hashchange', route);
+    route();
+    update();
+  }
+</script>

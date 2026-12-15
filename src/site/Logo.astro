@@ -1,0 +1,87 @@
+---
+import { mark } from './mark';
+
+interface Props {
+  lang: 'en' | 'ar';
+  tone?: 'default' | 'light';
+  size?: number;
+}
+const { lang, tone = 'default', size = 40 } = Astro.props;
+
+const copy = {
+  en: { name: 'HADDAD', sub: 'Renovation & fit-out' },
+  ar: { name: 'حداد للمقاولات', sub: 'ترميم وتشطيب · منذ ١٩٩٨' },
+}[lang];
+---
+
+<span class:list={['hb-brandlogo', tone === 'light' && 'hb-brandlogo--light']} lang={lang} style={`--mark-size:${size}px`}>
+  <span class="hb-brandlogo__mark" set:html={mark} />
+  <span class="hb-brandlogo__type">
+    <span class="hb-brandlogo__name">{copy.name}</span>
+    <span class="hb-brandlogo__sub">{copy.sub}</span>
+  </span>
+</span>
+
+<style>
+  .hb-brandlogo {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--mark-size) * 0.3);
+    color: #13233a;
+    text-decoration: none;
+    vertical-align: middle;
+  }
+  .hb-brandlogo__mark {
+    flex: none;
+    display: block;
+    width: var(--mark-size);
+    height: var(--mark-size);
+  }
+  .hb-brandlogo__mark :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .hb-brandlogo__type {
+    display: grid;
+    line-height: 1;
+  }
+  .hb-brandlogo__name {
+    font-family: var(--f-sans), system-ui, sans-serif;
+    font-weight: 700;
+    font-size: calc(var(--mark-size) * 0.46);
+    letter-spacing: 0.16em;
+    margin-inline-end: -0.16em;
+    color: inherit;
+  }
+  .hb-brandlogo__sub {
+    margin-top: calc(var(--mark-size) * 0.14);
+    font-family: var(--f-mono), ui-monospace, monospace;
+    font-weight: 500;
+    font-size: calc(var(--mark-size) * 0.24);
+    letter-spacing: 0.14em;
+    margin-inline-end: -0.14em;
+    white-space: nowrap;
+    text-transform: uppercase;
+    color: #5b6b82;
+  }
+  .hb-brandlogo:lang(ar) .hb-brandlogo__name {
+    font-size: calc(var(--mark-size) * 0.46);
+    letter-spacing: 0;
+    margin-inline-end: 0;
+    font-family: 'IBM Plex Sans Arabic', var(--f-sans), sans-serif;
+  }
+  .hb-brandlogo:lang(ar) .hb-brandlogo__sub {
+    font-family: var(--f-sans), system-ui, sans-serif;
+    font-size: calc(var(--mark-size) * 0.26);
+    letter-spacing: 0;
+    margin-inline-end: 0;
+    text-transform: none;
+  }
+  .hb-brandlogo--light {
+    color: #f7f6f2;
+  }
+  .hb-brandlogo--light .hb-brandlogo__sub {
+    color: #9fb0c8;
+  }
+</style>

@@ -1,0 +1,257 @@
+{
+  "hero": {
+    "id": "ztWpwTEx728",
+    "raw": "https://images.unsplash.com/photo-1613545325278-f24b0cae1224",
+    "w": 6240,
+    "h": 4160,
+    "color": "#c0c0c0",
+    "blur": "LCNAq|9ZxuD$_4?b%2o}ofo#%3i_",
+    "alt": {
+      "en": "Bright open living space with a fireplace and double-height ceiling",
+      "ar": "مساحة معيشة مفتوحة مشرقة مع مدفأة وسقف مزدوج الارتفاع"
+    },
+    "author": "Zac Gudakov",
+    "authorUrl": "https://unsplash.com/@zacgudakov",
+    "link": "https://unsplash.com/photos/white-and-brown-living-room-set-ztWpwTEx728"
+  },
+  "after-dabouq-kitchen": {
+    "id": "kAa2xEs_jZo",
+    "raw": "https://images.unsplash.com/photo-1759147960461-b74a7e9a75d4",
+    "w": 3508,
+    "h": 2119,
+    "color": "#262626",
+    "blur": "LIC$v4E1x]IUxFIpWBWA~Woft7s:",
+    "alt": {
+      "en": "Finished kitchen with dark cabinetry, walnut panels and an island",
+      "ar": "مطبخ منجز بخزائن داكنة وألواح خشب الجوز وجزيرة"
+    },
+    "author": "Alina Tramontana",
+    "authorUrl": "https://unsplash.com/@render_innovate3d",
+    "link": "https://unsplash.com/photos/modern-kitchen-with-island-and-bar-stools-kAa2xEs_jZo"
+  },
+  "before-dabouq-kitchen": {
+    "id": "1nFjKjHRf-Y",
+    "raw": "https://images.unsplash.com/photo-1768321910229-22217e1e38b4",
+    "w": 8448,
+    "h": 6336,
+    "color": "#262626",
+    "blur": "LLD]e#~qD*IUM|t8%gt7D*IVR+t7",
+    "alt": {
+      "en": "Stripped room with exposed pipes and wiring before the kitchen fit-out",
+      "ar": "غرفة مجرّدة بأنابيب وأسلاك مكشوفة قبل تركيب المطبخ"
+    },
+    "author": "Olek Buzunov",
+    "authorUrl": "https://unsplash.com/@olek_bznv_photo",
+    "link": "https://unsplash.com/photos/interior-room-under-construction-with-exposed-pipes-and-wiring-1nFjKjHRf-Y"
+  },
+  "after-khalda-ensuite": {
+    "id": "q-LqibnwN8Y",
+    "raw": "https://images.unsplash.com/photo-1776525433347-13ffc965601a",
+    "w": 5760,
+    "h": 3836,
+    "color": "#a68c73",
+    "blur": "LGIhB99FDix]~pjD-oofRO%1E2xt",
+    "alt": {
+      "en": "Master bathroom with glass shower, freestanding tub and warm stone",
+      "ar": "حمام رئيسي بدوش زجاجي وحوض استحمام منفصل وحجر دافئ"
+    },
+    "author": "POOJAN THANEKAR",
+    "authorUrl": "https://unsplash.com/@poojanclicks",
+    "link": "https://unsplash.com/photos/modern-bathroom-with-bathtub-and-toilet-q-LqibnwN8Y"
+  },
+  "before-khalda-ensuite": {
+    "id": "XaBNnChxDCg",
+    "raw": "https://images.unsplash.com/photo-1768321902290-54497eeb9cf6",
+    "w": 5552,
+    "h": 4160,
+    "color": "#737373",
+    "blur": "LDECtToyMyIU=@p0RkaI00D%j]%M",
+    "alt": {
+      "en": "Bare room with exposed walls and window during renovation",
+      "ar": "غرفة مجرّدة بجدران مكشوفة ونافذة أثناء التجديد"
+    },
+    "author": "Olek Buzunov",
+    "authorUrl": "https://unsplash.com/@olek_bznv_photo",
+    "link": "https://unsplash.com/photos/interior-room-undergoing-renovation-with-exposed-walls-and-window-XaBNnChxDCg"
+  },
+  "after-jubeiha-apartment": {
+    "id": "PE4pFgcYzoQ",
+    "raw": "https://images.unsplash.com/photo-1649083048337-4aeb6dda80bb",
+    "w": 5000,
+    "h": 3333,
+    "color": "#c0c0c0",
+    "blur": "LMLXDDDhIobH_4kXoeV@8^s.ozxv",
+    "alt": {
+      "en": "Bright open-plan family living room and kitchen",
+      "ar": "غرفة معيشة ومطبخ عائلي مفتوحان ومشرقان"
+    },
+    "author": "Bailey Alexander",
+    "authorUrl": "https://unsplash.com/@baileyal3xander",
+    "link": "https://unsplash.com/photos/a-living-room-filled-with-furniture-and-a-kitchen-PE4pFgcYzoQ"
+  },
+  "before-jubeiha-apartment": {
+    "id": "tEIlB2ma4fY",
+    "raw": "https://images.unsplash.com/photo-1707725669477-18feaba381f4",
+    "w": 7893,
+    "h": 5265,
+    "color": "#595959",
+    "blur": "LKD07Ma{00WXe-j[bIae4mkC?bf6",
+    "alt": {
+      "en": "Empty concrete-floored room with sliding door before finishing",
+      "ar": "غرفة فارغة بأرضية إسمنتية وباب منزلق قبل التشطيب"
+    },
+    "author": "Steffen Lemmerzahl",
+    "authorUrl": "https://unsplash.com/@steffen_l",
+    "link": "https://unsplash.com/photos/an-empty-room-with-a-sliding-glass-door-tEIlB2ma4fY"
+  },
+  "after-weibdeh-cafe": {
+    "id": "aMVy17JGeug",
+    "raw": "https://images.unsplash.com/photo-1655182418176-57d7fa51afa9",
+    "w": 6000,
+    "h": 4000,
+    "color": "#262626",
+    "blur": "LTFFKg~WM{Rjs9ROaKt7%gxuV@S4",
+    "alt": {
+      "en": "Café interior with coffee counter and timber beams",
+      "ar": "مقهى بكاونتر قهوة وعوارض خشبية"
+    },
+    "author": "rawkkim",
+    "authorUrl": "https://unsplash.com/@rawkkim",
+    "link": "https://unsplash.com/photos/a-room-with-a-bar-and-shelves-aMVy17JGeug"
+  },
+  "before-weibdeh-cafe": {
+    "id": "WXFfxZLHXlE",
+    "raw": "https://images.unsplash.com/photo-1768321916027-d0f69289227f",
+    "w": 8448,
+    "h": 6336,
+    "color": "#26260c",
+    "blur": "LIDvWWIV4mVsZeo#pJRj0Ln#xutR",
+    "alt": {
+      "en": "Shop shell with exposed framing and ceiling before the café fit-out",
+      "ar": "هيكل محل بإطارات وسقف مكشوفين قبل تجهيز المقهى"
+    },
+    "author": "Olek Buzunov",
+    "authorUrl": "https://unsplash.com/@olek_bznv_photo",
+    "link": "https://unsplash.com/photos/interior-construction-with-exposed-beams-and-framing-WXFfxZLHXlE"
+  },
+  "after-abdoun-kitchen": {
+    "id": "EKUtjWUtPC0",
+    "raw": "https://images.unsplash.com/photo-1628745277874-919d8f8ed03a",
+    "w": 6240,
+    "h": 4160,
+    "color": "#d9d9d9",
+    "blur": "LaOWW#WAR*Mx.TRjM{tR?Ht7t6s:",
+    "alt": {
+      "en": "Open-plan kitchen with a white waterfall island and timber detail",
+      "ar": "مطبخ مفتوح بجزيرة بيضاء وتفاصيل خشبية"
+    },
+    "author": "Zac Gudakov",
+    "authorUrl": "https://unsplash.com/@zacgudakov",
+    "link": "https://unsplash.com/photos/white-and-brown-kitchen-counter-EKUtjWUtPC0"
+  },
+  "before-abdoun-kitchen": {
+    "id": "XhH64XAmzNc",
+    "raw": "https://images.unsplash.com/photo-1768321917806-b4b6fbbef837",
+    "w": 8448,
+    "h": 6336,
+    "color": "#594026",
+    "blur": "LOEM2j-6DiWDMHs;x^WA0gI;X7t7",
+    "alt": {
+      "en": "Open room under construction with exposed framing and ceiling",
+      "ar": "مساحة مفتوحة قيد الإنشاء بإطارات وسقف مكشوفين"
+    },
+    "author": "Olek Buzunov",
+    "authorUrl": "https://unsplash.com/@olek_bznv_photo",
+    "link": "https://unsplash.com/photos/interior-room-under-construction-with-exposed-framing-and-ceiling-XhH64XAmzNc"
+  },
+  "after-shmeisani-guest-bath": {
+    "id": "SWSY0NEicIs",
+    "raw": "https://images.unsplash.com/photo-1667550177753-52b318cd4d40",
+    "w": 3000,
+    "h": 1688,
+    "color": "#c0c0c0",
+    "blur": "LMI5Mb%MWA9Z~q%MWBIoxut7xvxu",
+    "alt": {
+      "en": "Compact guest bathroom in white marble with a vessel basin",
+      "ar": "حمام ضيوف صغير من الرخام الأبيض بحوض فوق الرخامة"
+    },
+    "author": "Medea Dzagnidze",
+    "authorUrl": "https://unsplash.com/@medeadza",
+    "link": "https://unsplash.com/photos/a-bathroom-with-a-tub-sink-and-toilet-SWSY0NEicIs"
+  },
+  "before-shmeisani-guest-bath": {
+    "id": "lSoNGcIrRxM",
+    "raw": "https://images.unsplash.com/photo-1790156247557-4f4e22b6fca2",
+    "w": 4096,
+    "h": 3034,
+    "color": "#404040",
+    "blur": "LOE39oxu00D%_3ofD%M{RjWBkCof",
+    "alt": {
+      "en": "Small bare room with a stepladder and concrete floor",
+      "ar": "غرفة صغيرة مجرّدة مع سلّم وأرضية إسمنتية"
+    },
+    "author": "Jason Sung",
+    "authorUrl": "https://unsplash.com/@jasonsung",
+    "link": "https://unsplash.com/photos/stepladder-in-room-with-stained-walls-lSoNGcIrRxM"
+  },
+  "after-tlaa-villa": {
+    "id": "kToEIcYPky4",
+    "raw": "https://images.unsplash.com/photo-1601086540476-7d9fa9dd6023",
+    "w": 4659,
+    "h": 3125,
+    "color": "#a6a6a6",
+    "blur": "LJKd#m56E2xt_NWCs,WCDit8V@Rk",
+    "alt": {
+      "en": "Villa interior with bright dining area and floating staircase",
+      "ar": "داخل فيلا بمنطقة طعام مشرقة ودرج معلّق"
+    },
+    "author": "Frames For Your Heart",
+    "authorUrl": "https://unsplash.com/@framesforyourheart",
+    "link": "https://unsplash.com/photos/white-chairs-and-table-on-white-floor-tiles-kToEIcYPky4"
+  },
+  "before-tlaa-villa": {
+    "id": "Dqvb5xO0_Vg",
+    "raw": "https://images.unsplash.com/photo-1718816281270-ed6ef8357859",
+    "w": 7788,
+    "h": 5195,
+    "color": "#8c8c73",
+    "blur": "LSHLk[RPD*t7xWogRkof4URkoyay",
+    "alt": {
+      "en": "Large raw room with arched windows and a ladder before fit-out",
+      "ar": "قاعة واسعة غير مشطّبة بنوافذ مقوّسة وسلّم قبل التجهيز"
+    },
+    "author": "Steffen Lemmerzahl",
+    "authorUrl": "https://unsplash.com/@steffen_l",
+    "link": "https://unsplash.com/photos/a-large-room-with-windows-and-a-ladder-Dqvb5xO0_Vg"
+  },
+  "after-sweifieh-optician": {
+    "id": "-G2kzjBx3Ps",
+    "raw": "https://images.unsplash.com/photo-1776890948428-5cb3e62cc680",
+    "w": 6500,
+    "h": 4333,
+    "color": "#404040",
+    "blur": "L49t7Ntm?v%N~WX9-:WC8_DiIURj",
+    "alt": {
+      "en": "Optical shop wall of eyewear displays",
+      "ar": "جدار عرض نظارات في محل بصريات"
+    },
+    "author": "Donald Teel",
+    "authorUrl": "https://unsplash.com/@epartner",
+    "link": "https://unsplash.com/photos/wall-display-of-sunglasses-in-an-optical-shop--G2kzjBx3Ps"
+  },
+  "before-sweifieh-optician": {
+    "id": "AAswAFHEwfU",
+    "raw": "https://images.unsplash.com/photo-1698889670677-caac664cfce0",
+    "w": 5312,
+    "h": 2988,
+    "color": "#8c8c8c",
+    "blur": "LOGIlxD%?vRj00ozWAayt8t7IUaz",
+    "alt": {
+      "en": "Large empty shell with a worker before the shop fit-out",
+      "ar": "مساحة فارغة واسعة مع عامل قبل تجهيز المحل"
+    },
+    "author": "Mohd Syahril Khalid",
+    "authorUrl": "https://unsplash.com/@mosyakh",
+    "link": "https://unsplash.com/photos/a-man-is-standing-in-a-large-empty-building-AAswAFHEwfU"
+  }
+}
