@@ -36,6 +36,7 @@ export const meta: DemoMeta = {
       'Room planner drawn to scale, drag or use keys',
       'Permit checklist by kind of work, saved',
       'Budget split by trade with sliders',
+      'Building words in Arabic and English, searchable',
     ],
     ar: [
       'حاسبة تسعير فورية بنطاق سعر مباشر بالدينار',
@@ -55,12 +56,13 @@ export const meta: DemoMeta = {
       'مخطط للغرفة بمقياس رسم، بالسحب أو بالمفاتيح',
       'قائمة تصاريح وأوراق حسب نوع الشغل، تُحفظ',
       'تقسيم الميزانية على المهن بمنزلقات',
+      'مفردات البناء بالعربية والإنجليزية، مع بحث',
     ],
   },
-  views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'style'],
+  views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'glossary', 'style'],
   pages: {
-    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board', 'Timeline', 'Calculator', 'Room planner', 'Permit guide', 'Budget splitter', 'Style quiz'],
-    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد', 'الجدول الزمني', 'الحاسبة', 'مخطط الغرفة', 'دليل التصاريح', 'موزّع الميزانية', 'اختبار الأسلوب'],
+    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board', 'Timeline', 'Calculator', 'Room planner', 'Permit guide', 'Budget splitter', 'Building words', 'Style quiz'],
+    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد', 'الجدول الزمني', 'الحاسبة', 'مخطط الغرفة', 'دليل التصاريح', 'موزّع الميزانية', 'مفردات البناء', 'اختبار الأسلوب'],
   },
   palette: [
     { name: { en: 'Site ink', ar: 'حبر الموقع' }, hex: '#13233a' },
