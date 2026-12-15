@@ -46,6 +46,7 @@ export const meta: DemoMeta = {
       'Share a saved estimate by link, read only, with a side by side comparison',
       'Site sessions: live places for the next two weeks, from the site\'s own API',
       'Session booking with a code in one short form',
+      'Guests move or cancel a session with a code or a private link',
     ],
     ar: [
       'حاسبة تسعير فورية بنطاق سعر مباشر بالدينار',
@@ -75,12 +76,13 @@ export const meta: DemoMeta = {
       'مشاركة تقدير محفوظ برابط للقراءة فقط، مع مقارنة جنباً إلى جنب',
       'جلسات الموقع: الأماكن المتبقية مباشرةً لأسبوعين قادمين',
       'حجز الجلسات بنموذج قصير مع رمز للحجز',
+      'نقل حجز الجلسة أو إلغاؤه برمز أو رابط خاص',
     ],
   },
-  views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'payments', 'glossary', 'snags', 'warranty', 'share', 'style', 'comfort', 'offline', 'privacy', 'sessions'],
+  views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'payments', 'glossary', 'snags', 'warranty', 'share', 'style', 'comfort', 'offline', 'privacy', 'sessions', 'manage'],
   pages: {
-    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board', 'Timeline', 'Calculator', 'Room planner', 'Permit guide', 'Budget splitter', 'Payment schedule', 'Building words', 'Snag list', 'Warranty', 'Share estimate', 'Style quiz', 'Comfort settings', 'Offline app', 'Privacy centre', 'Site sessions'],
-    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد', 'الجدول الزمني', 'الحاسبة', 'مخطط الغرفة', 'دليل التصاريح', 'موزّع الميزانية', 'جدول الدفعات', 'مفردات البناء', 'قائمة الملاحظات', 'الضمان', 'مشاركة التقدير', 'اختبار الأسلوب', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية', 'جلسات الموقع'],
+    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board', 'Timeline', 'Calculator', 'Room planner', 'Permit guide', 'Budget splitter', 'Payment schedule', 'Building words', 'Snag list', 'Warranty', 'Share estimate', 'Style quiz', 'Comfort settings', 'Offline app', 'Privacy centre', 'Site sessions', 'My session booking'],
+    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد', 'الجدول الزمني', 'الحاسبة', 'مخطط الغرفة', 'دليل التصاريح', 'موزّع الميزانية', 'جدول الدفعات', 'مفردات البناء', 'قائمة الملاحظات', 'الضمان', 'مشاركة التقدير', 'اختبار الأسلوب', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية', 'جلسات الموقع', 'حجز الجلسة'],
   },
   palette: [
     { name: { en: 'Site ink', ar: 'حبر الموقع' }, hex: '#13233a' },

@@ -9,4 +9,5 @@ export const toolLinks: ToolLink[] = [
   { hash: '#/warranty', en: 'Warranty', ar: 'الضمان' },
   { hash: '#/share', en: 'Share an estimate', ar: 'مشاركة تقدير' },
   { hash: '#/sessions', en: 'Site sessions', ar: 'جلسات الموقع' },
+  { hash: '#/manage', en: 'My session booking', ar: 'حجز الجلسة' },
 ];
