@@ -10,6 +10,8 @@ import MaterialBoard from '../features/material-board/MaterialBoard.astro';
 import { en as mbEn, ar as mbAr } from '../features/material-board/strings';
 import ProjectTimeline from '../features/project-timeline/ProjectTimeline.astro';
 import { en as tlEn, ar as tlAr } from '../features/project-timeline/strings';
+import PaintCalculator from '../features/paint-calculator/PaintCalculator.astro';
+import { en as pcEn, ar as pcAr } from '../features/paint-calculator/strings';
 import Photo from '../Photo.astro';
 import { photosFor } from '../photo';
 
@@ -21,6 +23,7 @@ const ph = photosFor('haddad-build');
 const q = t.quote;
 const mb = lang === 'ar' ? mbAr : mbEn;
 const tl = lang === 'ar' ? tlAr : tlEn;
+const pc = lang === 'ar' ? pcAr : pcEn;
 
 const projects = projectData.map((d) => ({ ...d, ...p.items[d.id as keyof typeof p.items] }));
 const featured = ['dabouq-kitchen', 'khalda-ensuite', 'jubeiha-apartment']
@@ -423,6 +426,10 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
           {tl.open}
           <svg class="hb-arrow" width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
         </a>
+        <a class="hb-textlink" href="#/calculator">
+          {pc.open}
+          <svg class="hb-arrow" width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+        </a>
       </div>
 
       <section class="hb-sec hb-std" aria-labelledby="hb-h-std">
@@ -706,6 +713,10 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
       <ProjectTimeline lang={lang} />
     </section>
 
+    <section class="hb-view" data-view="calculator" aria-labelledby="hb-h-calc" hidden>
+      <PaintCalculator lang={lang} />
+    </section>
+
     <section class="hb-view hb-404" data-view="notfound" aria-labelledby="hb-h-404" hidden>
       <div class="hb-wrap">
         <p class="hb-label" data-rise style="--i:0">{t.notFound.code}</p>
@@ -764,6 +775,7 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
         <div class="hb-foot__links">
           <a class="hb-foot__alink" href="#/materials">{mb.open}</a>
           <a class="hb-foot__alink" href="#/timeline">{tl.open}</a>
+          <a class="hb-foot__alink" href="#/calculator">{pc.open}</a>
         </div>
         <button type="button" class="hb-foot__top-btn" data-to-top>
           {t.footer.top}
@@ -1659,7 +1671,7 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
     /* ── router ── */
     const views = $$('[data-view]');
     const navLinks = $$<HTMLAnchorElement>('[data-navlink]');
-    const routes = ['home', 'projects', 'services', 'quote', 'materials', 'timeline'];
+    const routes = ['home', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator'];
     const plan = $('[data-plan]');
     let current = '';
 
