@@ -28,6 +28,7 @@ export const meta: DemoMeta = {
       'Saved estimates with load, print and remove',
       'Site photo attachments with previews',
       'Material mood board, saved on this device',
+      'Renovation timeline, week by week',
     ],
     ar: [
       'حاسبة تسعير فورية بنطاق سعر مباشر بالدينار',
@@ -39,12 +40,13 @@ export const meta: DemoMeta = {
       'تقديرات محفوظة مع تحميل وطباعة وحذف',
       'مرفقات صور للموقع مع معاينة',
       'لوحة مواد تُحفظ على هذا الجهاز',
+      'جدول زمني للترميم أسبوعاً بأسبوع',
     ],
   },
-  views: ['', 'projects', 'services', 'quote', 'materials'],
+  views: ['', 'projects', 'services', 'quote', 'materials', 'timeline'],
   pages: {
-    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board'],
-    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد'],
+    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board', 'Timeline'],
+    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد', 'الجدول الزمني'],
   },
   palette: [
     { name: { en: 'Site ink', ar: 'حبر الموقع' }, hex: '#13233a' },

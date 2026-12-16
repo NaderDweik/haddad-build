@@ -1,0 +1,287 @@
+---
+// Renovation timeline: rooms and crews in, a week-by-week plan out. Works in the browser only.
+import { en, ar } from './strings';
+
+interface Props { lang: 'en' | 'ar' }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const crewCounts = [1, 2, 3] as const;
+---
+
+<header class="hb-pagehead">
+  <div class="hb-wrap">
+    <p class="hb-label" data-rise style="--i:0">{s.label}</p>
+    <h1 class="hb-h1" id="hb-h-tl" tabindex="-1" data-rise style="--i:1">{s.title}</h1>
+    <p class="hb-pagehead__intro" data-rise style="--i:2">{s.intro}</p>
+  </div>
+</header>
+
+<div class="hb-wrap hb-tl" data-tl data-lang={lang} data-rise style="--i:3">
+  <div class="hb-tl__grid">
+    <div class="hb-tl__inputs">
+      <fieldset class="hb-tl__set">
+        <legend class="hb-tl__lbl">{s.crewsLabel}</legend>
+        <div class="hb-chips" role="group">
+          {crewCounts.map((n, i) => (
+            <button type="button" class="hb-chip" data-tl-crew={n} aria-pressed={n === 2 ? 'true' : 'false'}>{s.crewNames[i]}</button>
+          ))}
+        </div>
+      </fieldset>
+
+      <div class="hb-tl__set">
+        <label class="hb-tl__lbl" for="hb-tl-start">{s.startLabel}</label>
+        <input class="hb-tl__input hb-tl__input--date" id="hb-tl-start" type="date" data-tl-start />
+      </div>
+
+      <div class="hb-tl__set">
+        <h2 class="hb-tl__h">{s.rooms}</h2>
+        <ol class="hb-tl__rooms" data-tl-rooms></ol>
+        <p class="hb-tl__full" data-tl-full hidden>{s.roomFull}</p>
+        <button type="button" class="hb-btn hb-btn--line hb-tl__add" data-tl-add>
+          <span>{s.addRoom}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="hb-tl__out" aria-labelledby="hb-tl-out-h">
+      <h2 class="hb-tl__h" id="hb-tl-out-h">{s.planTitle}</h2>
+      <p class="hb-tl__total" aria-live="polite" data-tl-total></p>
+      <div class="hb-tl__gantt" aria-hidden="true" data-tl-gantt hidden></div>
+      <ol class="hb-tl__list" data-tl-list hidden></ol>
+      <p class="hb-tl__empty" data-tl-empty hidden>{s.empty}</p>
+    </div>
+  </div>
+  <p class="hb-tl__note">{s.note}</p>
+  <p class="hb-tl__demo">{s.demo}</p>
+</div>
+
+<script>
+  import { addDays, checkRoom, fill, limits, parseDate, schedule, weekStart, type Plan, type Room } from './logic';
+  import { en, ar } from './strings';
+
+  interface Draft { id: number; name: string; weeks: string }
+
+  const root = document.querySelector<HTMLElement>('[data-tl]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const lang = root.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = lang === 'ar' ? ar : en;
+    const $ = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const rowsEl = $<HTMLOListElement>('[data-tl-rooms]');
+    const addBtn = $<HTMLButtonElement>('[data-tl-add]');
+    const fullEl = $('[data-tl-full]');
+    const startInput = $<HTMLInputElement>('[data-tl-start]');
+    const crewBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-tl-crew]')];
+    const totalEl = $('[data-tl-total]');
+    const ganttEl = $('[data-tl-gantt]');
+    const listEl = $<HTMLOListElement>('[data-tl-list]');
+    const emptyEl = $('[data-tl-empty]');
+    const fmt = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short' });
+    const el = (tag: string, cls: string, text = '') => {
+      const n = document.createElement(tag);
+      n.className = cls;
+      n.textContent = text;
+      return n;
+    };
+
+    let nextId = 0;
+    const newDraft = (name = '', weeks = ''): Draft => ({ id: ++nextId, name, weeks });
+    let drafts: Draft[] = s.samples.map((x) => newDraft(x.name, x.weeks));
+    let crews = 2;
+    let start: Date | null = null;
+
+    function rowEl(d: Draft): HTMLLIElement {
+      const li = document.createElement('li');
+      li.className = 'hb-tl__room';
+      const ids = { n: `hb-tl-n-${d.id}`, w: `hb-tl-w-${d.id}`, e: `hb-tl-e-${d.id}` };
+      // static markup only: user text is set through .value and textContent below
+      li.innerHTML = `
+        <div class="hb-tl__rf hb-tl__rf--name">
+          <label class="hb-tl__lbl" for="${ids.n}">${s.nameLabel}</label>
+          <input class="hb-tl__input" id="${ids.n}" type="text" maxlength="${limits.maxName}" autocomplete="off" aria-describedby="${ids.e}" data-f="name" />
+        </div>
+        <div class="hb-tl__rf hb-tl__rf--weeks">
+          <label class="hb-tl__lbl" for="${ids.w}">${s.weeksLabel}</label>
+          <input class="hb-tl__input" id="${ids.w}" type="text" inputmode="numeric" autocomplete="off" aria-describedby="${ids.e}" data-f="weeks" />
+        </div>
+        <button type="button" class="hb-tl__rm" data-rm>${s.remove}</button>
+        <p class="hb-tl__err" id="${ids.e}" aria-live="polite" hidden></p>`;
+      const name = li.querySelector<HTMLInputElement>('[data-f="name"]')!;
+      const weeks = li.querySelector<HTMLInputElement>('[data-f="weeks"]')!;
+      name.value = d.name;
+      weeks.value = d.weeks;
+      name.addEventListener('input', () => {
+        d.name = name.value;
+        update();
+      });
+      weeks.addEventListener('input', () => {
+        d.weeks = weeks.value;
+        update();
+      });
+      li.querySelector<HTMLButtonElement>('[data-rm]')!.addEventListener('click', () => {
+        drafts = drafts.filter((x) => x !== d);
+        renderRows();
+        update();
+        addBtn.focus();
+      });
+      return li;
+    }
+
+    function renderRows() {
+      rowsEl.replaceChildren(...drafts.map(rowEl));
+      addBtn.disabled = drafts.length >= limits.maxRooms;
+      fullEl.hidden = drafts.length < limits.maxRooms;
+    }
+
+    function update() {
+      const rooms: Room[] = [];
+      [...rowsEl.children].forEach((li, i) => {
+        const d = drafts[i];
+        const check = checkRoom(d.name, d.weeks);
+        const err = li.querySelector<HTMLElement>('.hb-tl__err')!;
+        const name = li.querySelector<HTMLInputElement>('[data-f="name"]')!;
+        const weeks = li.querySelector<HTMLInputElement>('[data-f="weeks"]')!;
+        name.setAttribute('aria-invalid', String(!check.ok && check.field === 'name'));
+        weeks.setAttribute('aria-invalid', String(!check.ok && check.field === 'weeks'));
+        err.hidden = check.ok;
+        err.textContent = check.ok ? '' : check.field === 'name' ? s.errName : s.errWeeks;
+        if (check.ok) rooms.push({ id: String(d.id), name: check.name, weeks: check.weeks });
+      });
+      render(schedule(rooms, crews));
+    }
+
+    function render(plan: Plan) {
+      const has = plan.items.length > 0;
+      totalEl.textContent = has ? fill(s.finish, { n: plan.weeks }) : '';
+      emptyEl.hidden = has;
+      ganttEl.hidden = !has;
+      listEl.hidden = !has;
+      if (!has) {
+        ganttEl.replaceChildren();
+        listEl.replaceChildren();
+        return;
+      }
+      const n = plan.weeks;
+      // with many weeks the columns are too narrow for every number, so label only some of them
+      const labelStep = n <= 12 ? 1 : n <= 24 ? 5 : 10;
+      const grid = (label: string, cls: string, cell: (w: number) => HTMLElement, bar?: { a: number; b: number }) => {
+        const row = el('div', `hb-tl__grow ${cls}`);
+        row.style.setProperty('--n', String(n));
+        const name = el('span', 'hb-tl__gname', label);
+        name.style.gridColumn = '1';
+        row.append(name);
+        for (let w = 1; w <= n; w++) {
+          const c = cell(w);
+          c.style.gridColumn = String(w + 1);
+          row.append(c);
+        }
+        if (bar) {
+          const b = el('span', 'hb-tl__bar');
+          b.style.gridColumn = `${bar.a + 1} / ${bar.b + 2}`;
+          row.append(b);
+        }
+        return row;
+      };
+      const rows = [grid('', 'hb-tl__grow--head', (w) => el('span', 'hb-tl__gh', w === 1 || w % labelStep === 0 ? String(w) : ''))];
+      plan.items.forEach((p) => rows.push(grid(p.name, '', () => el('span', 'hb-tl__gc'), { a: p.start, b: p.end })));
+      ganttEl.replaceChildren(...rows);
+
+      listEl.replaceChildren(
+        ...plan.items.map((p) => {
+          const range = p.start === p.end ? fill(s.weekOne, { a: p.start }) : fill(s.weekRange, { a: p.start, b: p.end });
+          const dates = start
+            ? ', ' + fill(s.dateRange, { a: fmt.format(weekStart(start, p.start)), b: fmt.format(addDays(weekStart(start, p.end), 6)) })
+            : '';
+          const li = el('li', 'hb-tl__item');
+          li.textContent = `${p.name}: ${range}${dates}`;
+          return li;
+        })
+      );
+    }
+
+    crewBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        crews = Number(btn.dataset.tlCrew);
+        crewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        update();
+      })
+    );
+
+    startInput.addEventListener('input', () => {
+      start = parseDate(startInput.value);
+      update();
+    });
+
+    addBtn.addEventListener('click', () => {
+      drafts.push(newDraft());
+      renderRows();
+      update();
+      rowsEl.lastElementChild?.querySelector<HTMLInputElement>('[data-f="name"]')?.focus();
+    });
+
+    renderRows();
+    update();
+  }
+</script>
+
+<style is:global>
+  .hb-tl { padding-block: clamp(8px, 2vw, 16px) clamp(48px, 7vw, 88px); }
+  .hb-tl__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(28px, 4vw, 48px); align-items: start; }
+  @media (max-width: 900px) { .hb-tl__grid { grid-template-columns: minmax(0, 1fr); } }
+  .hb-tl__inputs, .hb-tl__out { min-width: 0; display: grid; gap: 28px; align-content: start; }
+  .hb-tl__set { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 12px; align-content: start; }
+  .hb-tl__h { font-weight: 700; font-size: 1.3rem; }
+  .hb-tl__lbl { font: 500 12px/1.3 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 0; }
+  .hb:lang(ar) .hb-tl__lbl { letter-spacing: 0; text-transform: none; }
+  .hb-tl__set > legend.hb-tl__lbl { float: inline-start; width: 100%; margin-bottom: 4px; }
+  .hb-tl__input {
+    min-height: 46px; width: 100%; padding: 10px 12px; background: var(--white); color: var(--ink);
+    border: 1.5px solid var(--ink); border-radius: 0; font-size: 16px;
+  }
+  .hb-tl__input--date { max-width: 260px; }
+  .hb-tl__input[aria-invalid='true'] { border-color: #8a1c1c; box-shadow: inset 0 0 0 1px #8a1c1c; }
+  .hb-tl__input:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; box-shadow: 0 0 0 6px var(--ink); }
+
+  .hb-tl__rooms { display: grid; gap: 12px; }
+  .hb-tl__room {
+    display: grid; grid-template-columns: minmax(0, 1fr) 110px auto; gap: 10px 12px; align-items: end;
+    background: var(--white); border: 1.5px solid var(--line-2); padding: 14px;
+  }
+  .hb-tl__rf { display: grid; gap: 6px; min-width: 0; }
+  .hb-tl__rf--name { grid-column: 1; }
+  .hb-tl__rf--weeks { grid-column: 2; }
+  .hb-tl__room > .hb-tl__rm { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+  .hb-tl__err { grid-column: 1 / 3; margin: 0; font: 500 13px/1.4 var(--f-mono); color: #8a1c1c; }
+  .hb-tl__err[hidden] { display: none; }
+  .hb-tl__rm {
+    min-height: 44px; min-width: 44px; padding: 8px 12px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink);
+    font-weight: 600; font-size: 14px; cursor: pointer;
+  }
+  .hb-tl__rm:hover { background: var(--ink); color: var(--paper); }
+  .hb-tl__full { font: 500 13px/1.4 var(--f-mono); color: var(--muted); }
+  .hb-tl__add { justify-self: start; }
+  .hb-tl__add:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .hb-tl__total { min-height: 1.5em; font: 500 14px/1.4 var(--f-mono); color: var(--blue); margin-top: -12px; }
+  .hb-tl__empty { color: var(--muted); border: 1.5px dashed var(--ink); padding: 22px; background: var(--paper); }
+  .hb-tl__gantt { background: var(--white); border: 1.5px solid var(--ink); padding: 12px 10px; overflow: hidden; }
+  .hb-tl__gantt[hidden] { display: none; }
+  .hb-tl__grow {
+    display: grid; grid-template-columns: minmax(74px, 128px) repeat(var(--n), minmax(0, 1fr)); align-items: center;
+    min-height: 40px; border-bottom: 1px solid var(--line); position: relative;
+  }
+  .hb-tl__grow--head { min-height: 24px; border-bottom: 1.5px solid var(--ink); }
+  .hb-tl__grow > * { grid-row: 1; }
+  .hb-tl__gname { font-size: 13.5px; font-weight: 600; padding-inline-end: 8px; overflow-wrap: anywhere; min-width: 0; }
+  .hb-tl__gc, .hb-tl__gh { min-width: 0; height: 100%; }
+  .hb-tl__gc { border-inline-start: 1px dashed var(--line); }
+  .hb-tl__gh { font: 500 10px/1 var(--f-mono); color: var(--muted); display: flex; justify-content: center; white-space: nowrap; align-self: center; }
+  .hb-tl__bar {
+    align-self: stretch; margin-block: 8px; background: var(--ink); box-shadow: inset 0 -4px 0 var(--yellow); min-width: 0;
+  }
+  .hb-tl__list { display: grid; gap: 8px; }
+  .hb-tl__list[hidden] { display: none; }
+  .hb-tl__item { background: var(--white); border-inline-start: 6px solid var(--yellow); padding: 10px 14px; font-size: 15px; }
+  .hb-tl__note, .hb-tl__demo { color: var(--muted); font-size: 0.92rem; line-height: 1.5; margin-top: 20px; }
+</style>
