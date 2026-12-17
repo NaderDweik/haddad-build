@@ -78,13 +78,13 @@ const s = () => `--d:${(i++ * 0.045).toFixed(3)}s`;
     <path pathLength="1" style={s()} d="M524 40V200" marker-start="url(#hb-tick)" marker-end="url(#hb-tick)" />
   </g>
   <g class="hb-plan__dimtext">
-    <rect x="240" y="11" width="60" height="14" fill="#f7f6f2" />
+    <rect x="240" y="11" width="60" height="14" class="hb-plan__cut" />
     <text x="270" y="22" text-anchor="middle">9.20 m</text>
-    <rect x="11" y="190" width="14" height="60" fill="#f7f6f2" />
+    <rect x="11" y="190" width="14" height="60" class="hb-plan__cut" />
     <text x="0" y="0" text-anchor="middle" transform="translate(22 220) rotate(-90)">6.80 m</text>
-    <rect x="374" y="397" width="52" height="14" fill="#f7f6f2" />
+    <rect x="374" y="397" width="52" height="14" class="hb-plan__cut" />
     <text x="400" y="408" text-anchor="middle">4.00</text>
-    <rect x="517" y="102" width="14" height="36" fill="#f7f6f2" />
+    <rect x="517" y="102" width="14" height="36" class="hb-plan__cut" />
     <text x="0" y="0" text-anchor="middle" transform="translate(528 120) rotate(-90)">3.20</text>
   </g>
 
@@ -104,8 +104,8 @@ const s = () => `--d:${(i++ * 0.045).toFixed(3)}s`;
 
   <!-- section marker -->
   <g class="hb-plan__mark">
-    <circle cx="430" cy="300" r="17" fill="#13233a" />
-    <path d="M413 300H447" stroke="#f7f6f2" stroke-width="1" />
+    <circle cx="430" cy="300" r="17" class="hb-plan__dot" />
+    <path d="M413 300H447" class="hb-plan__tick" stroke-width="1" />
     <text x="430" y="296" text-anchor="middle">A</text>
     <text x="430" y="312" text-anchor="middle" class="hb-plan__xs">02</text>
   </g>
@@ -114,17 +114,20 @@ const s = () => `--d:${(i++ * 0.045).toFixed(3)}s`;
 <style>
   .hb-plan { display: block; width: 100%; height: auto; overflow: visible; }
   .hb-plan path, .hb-plan rect, .hb-plan circle, .hb-plan ellipse { vector-effect: non-scaling-stroke; }
-  .hb-plan__wall { fill: none; stroke: #13233a; stroke-linecap: square; }
-  .hb-plan__thin { fill: none; stroke: #13233a; stroke-width: 1.2; }
-  .hb-plan__furn { fill: none; stroke: #2b5ea7; stroke-width: 1.2; stroke-linejoin: round; }
-  .hb-plan__dim { fill: none; stroke: #2b5ea7; stroke-width: 1; }
+  .hb-plan__wall { fill: none; stroke: var(--ink); stroke-linecap: square; }
+  .hb-plan__thin { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+  .hb-plan__furn { fill: none; stroke: var(--blue); stroke-width: 1.2; stroke-linejoin: round; }
+  .hb-plan__dim { fill: none; stroke: var(--blue); stroke-width: 1; }
   .hb-plan__removed { fill: none; stroke: #f5b700; stroke-width: 4; stroke-dasharray: 0.03 0.02; }
-  .hb-plan__dimtext text { font: 500 10px/1 'JetBrains Mono', monospace; fill: #2b5ea7; }
-  .hb-plan__labels text { font: 600 12.5px/1 'Space Grotesk', 'IBM Plex Sans Arabic', sans-serif; fill: #13233a; letter-spacing: 0.02em; }
+  .hb-plan__dimtext text { font: 500 10px/1 'JetBrains Mono', monospace; fill: var(--blue); }
+  .hb-plan__labels text { font: 600 12.5px/1 'Space Grotesk', 'IBM Plex Sans Arabic', sans-serif; fill: var(--ink); letter-spacing: 0.02em; }
   .hb-plan__labels .hb-plan__sm { font-size: 10.5px; }
-  .hb-plan__areas text { font: 400 9.5px/1 'JetBrains Mono', monospace; fill: #5a6576; }
+  .hb-plan__areas text { font: 400 9.5px/1 'JetBrains Mono', monospace; fill: var(--muted); }
   .hb-plan__mark text { font: 700 11px/1 'JetBrains Mono', monospace; fill: #f5b700; }
-  .hb-plan__mark .hb-plan__xs { font-size: 8.5px; fill: #f7f6f2; }
+  .hb-plan__mark .hb-plan__xs { font-size: 8.5px; fill: var(--on-solid); }
+  .hb-plan__cut { fill: var(--paper); }
+  .hb-plan__dot { fill: var(--solid); }
+  .hb-plan__tick { stroke: var(--on-solid); }
 
   /* draw-in: parent toggles .is-drawing */
   :global(.is-drawing) .hb-plan__wall path,

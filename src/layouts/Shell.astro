@@ -23,6 +23,16 @@ const icon = `data:image/svg+xml,${encodeURIComponent(mark)}`;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href={meta.fontsUrl} />
+    <!-- theme before first paint; same rules as src/features/blueprint-theme/logic.ts -->
+    <script is:inline>
+      try {
+        var m = localStorage.getItem('haddad-build:theme');
+        if (m !== 'light' && m !== 'dark') m = 'system';
+        document.documentElement.dataset.theme = m === 'dark' || (m === 'system' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      } catch (e) {
+        /* blocked storage: the device setting applies */
+      }
+    </script>
   </head>
   <body>
     <slot />
@@ -89,6 +99,7 @@ const icon = `data:image/svg+xml,${encodeURIComponent(mark)}`;
       .nb-demo.is-hidden { display: none; }
       .nb-credits { padding: 14px 20px 72px; font: 12px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #6b665d; background: #f3efe7; text-align: center; }
       .nb-credits a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+      :root[data-theme='dark'] .nb-credits { background: #0d1a2c; color: #9fb0c8; }
       .nb-demo a, .nb-demo button { color: inherit; text-decoration: none; font: inherit; background: none; border: 0; cursor: pointer; }
       .nb-demo__brand { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; }
       [dir='rtl'] .nb-demo__brand { padding: 4px 4px 4px 10px; }

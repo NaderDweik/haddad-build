@@ -1,0 +1,68 @@
+---
+// Three-way switch: follow the device, light, or blueprint dark. The choice is remembered on this device.
+import { modes } from './logic';
+import { en, ar } from './strings';
+
+interface Props { lang: 'en' | 'ar' }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+
+<div class="hb-theme" role="group" aria-labelledby="hb-theme-l" data-theme-toggle>
+  <span class="hb-theme__l" id="hb-theme-l">{s.label}</span>
+  {modes.map((m) => (
+    <button type="button" class="hb-theme__b" data-mode={m} aria-pressed={m === 'system' ? 'true' : 'false'}>{s.modes[m]}</button>
+  ))}
+</div>
+
+<script>
+  import { modes, parseMode, resolveTheme, storageKey, type Mode } from './logic';
+
+  const root = document.querySelector<HTMLElement>('[data-theme-toggle]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const device = window.matchMedia('(prefers-color-scheme: dark)');
+    const buttons = modes.map((m) => root.querySelector<HTMLButtonElement>(`[data-mode="${m}"]`)!);
+    const readStored = (): string | null => {
+      try {
+        return window.localStorage.getItem(storageKey);
+      } catch {
+        return null; // storage blocked: the device setting still applies
+      }
+    };
+    let mode: Mode = parseMode(readStored());
+
+    const apply = () => {
+      document.documentElement.dataset.theme = resolveTheme(mode, device.matches);
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    };
+
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        mode = parseMode(b.dataset.mode ?? null);
+        try {
+          if (mode === 'system') window.localStorage.removeItem(storageKey);
+          else window.localStorage.setItem(storageKey, mode);
+        } catch {
+          /* not remembered, but the page still changes */
+        }
+        apply();
+      })
+    );
+    device.addEventListener('change', apply);
+    apply();
+  }
+</script>
+
+<style is:global>
+  .hb-theme { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .hb-theme__l { font: 500 12px/1 var(--f-mono); color: #8ea2bd; text-transform: uppercase; letter-spacing: 0.06em; margin-inline-end: 4px; }
+  .hb:lang(ar) .hb-theme__l { letter-spacing: 0; text-transform: none; }
+  .hb-theme__b {
+    min-height: 44px; padding: 8px 12px; border: 1px solid rgba(247, 246, 242, 0.4); background: transparent; color: #c8d2e0;
+    font: 500 12px/1 var(--f-mono); cursor: pointer;
+  }
+  .hb-theme__b:hover { border-color: var(--yellow); color: #fff; }
+  .hb-theme__b[aria-pressed='true'] { background: var(--yellow); border-color: var(--yellow); color: #13233a; }
+</style>
