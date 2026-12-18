@@ -1,0 +1,172 @@
+---
+// Style quiz: six pairs of choices, then a style and the projects in that palette.
+import { en, ar } from './strings';
+
+interface Project { id: string; title: string; location: string; tint: string }
+interface Props { lang: 'en' | 'ar'; projects: Project[] }
+const { lang, projects } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const slim = projects.map(({ id, title, location, tint }) => ({ id, title, location, tint }));
+---
+
+<header class="hb-pagehead">
+  <div class="hb-wrap">
+    <p class="hb-label" data-rise style="--i:0">{s.label}</p>
+    <h1 class="hb-h1" id="hb-h-quiz" tabindex="-1" data-rise style="--i:1">{s.title}</h1>
+    <p class="hb-pagehead__intro" data-rise style="--i:2">{s.intro}</p>
+  </div>
+</header>
+
+<div class="hb-wrap hb-quiz" data-quiz data-lang={lang} data-projects={JSON.stringify(slim)} data-rise style="--i:3">
+  <div class="hb-quiz__card">
+    <div class="hb-quiz__step" data-quiz-step>
+      <p class="hb-quiz__count" aria-live="polite" data-quiz-count></p>
+      <h2 class="hb-quiz__q" tabindex="-1" data-quiz-q></h2>
+      <div class="hb-quiz__opts">
+        <button type="button" class="hb-quiz__opt" data-side="a"><span class="hb-opt__box"><span class="hb-opt__name" data-quiz-text-a></span></span></button>
+        <button type="button" class="hb-quiz__opt" data-side="b"><span class="hb-opt__box"><span class="hb-opt__name" data-quiz-text-b></span></span></button>
+      </div>
+      <div class="hb-quiz__nav">
+        <button type="button" class="hb-btn hb-btn--line" data-quiz-back><span>{s.back}</span></button>
+      </div>
+    </div>
+
+    <div class="hb-quiz__result" data-quiz-result hidden>
+      <p class="hb-label">{s.yourStyle}</p>
+      <h2 class="hb-h2 hb-quiz__style" tabindex="-1" data-quiz-style></h2>
+      <p class="hb-quiz__desc" data-quiz-desc></p>
+      <h3 class="hb-quiz__h3">{s.matches}</h3>
+      <ul class="hb-quiz__list" data-quiz-list></ul>
+      <p class="hb-quiz__none" data-quiz-none hidden><a class="hb-textlink" href="#/projects"><span>{s.noMatch}</span></a></p>
+      <div class="hb-actions">
+        <button type="button" class="hb-btn hb-btn--line" data-quiz-restart><span>{s.restart}</span></button>
+      </div>
+    </div>
+  </div>
+  <p class="hb-quiz__note">{s.note}</p>
+  <p class="hb-quiz__demo">{s.demo}</p>
+</div>
+
+<script>
+  import { matchProjects, pairs, score, topStyle, type Side } from './logic';
+  import { en, ar } from './strings';
+
+  interface Project { id: string; title: string; location: string; tint: string }
+
+  const root = document.querySelector<HTMLElement>('[data-quiz]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const s = root.dataset.lang === 'ar' ? ar : en;
+    let projects: Project[] = [];
+    try {
+      projects = JSON.parse(root.dataset.projects ?? '[]');
+    } catch {
+      projects = [];
+    }
+    const $ = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const step = $('[data-quiz-step]');
+    const countEl = $('[data-quiz-count]');
+    const qEl = $<HTMLHeadingElement>('[data-quiz-q]');
+    const optBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-side]')];
+    const backBtn = $<HTMLButtonElement>('[data-quiz-back]');
+    const resultEl = $('[data-quiz-result]');
+    const styleEl = $<HTMLHeadingElement>('[data-quiz-style]');
+    const descEl = $('[data-quiz-desc]');
+    const listEl = $<HTMLUListElement>('[data-quiz-list]');
+    const noneEl = $('[data-quiz-none]');
+    const total = pairs.length;
+    let answers: Side[] = [];
+
+    function showQuestion(focus: boolean) {
+      const i = answers.length;
+      const item = s.questions[i];
+      countEl.textContent = s.count.replace('{n}', String(i + 1)).replace('{total}', String(total));
+      qEl.textContent = item.q;
+      optBtns.forEach((b) => {
+        const side = b.dataset.side as Side;
+        b.querySelector<HTMLElement>('.hb-opt__name')!.textContent = side === 'a' ? item.a : item.b;
+      });
+      backBtn.disabled = i === 0;
+      resultEl.hidden = true;
+      step.hidden = false;
+      if (focus) qEl.focus();
+    }
+
+    function showResult() {
+      const style = topStyle(score(answers));
+      const info = s.styles[style];
+      styleEl.textContent = info.name;
+      descEl.textContent = info.text;
+      const found = matchProjects(style, projects);
+      listEl.replaceChildren(
+        ...found.map((p) => {
+          const li = document.createElement('li');
+          li.className = 'hb-quiz__item';
+          const a = document.createElement('a');
+          a.className = 'hb-quiz__link';
+          a.href = `#/projects/${p.id}`;
+          a.textContent = p.title;
+          const where = document.createElement('span');
+          where.className = 'hb-quiz__where';
+          where.textContent = p.location;
+          li.append(a, where);
+          return li;
+        })
+      );
+      noneEl.hidden = found.length > 0;
+      step.hidden = true;
+      resultEl.hidden = false;
+      styleEl.focus();
+    }
+
+    optBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        answers.push(b.dataset.side as Side);
+        if (answers.length >= total) showResult();
+        else showQuestion(true);
+      })
+    );
+    backBtn.addEventListener('click', () => {
+      answers.pop();
+      showQuestion(true);
+    });
+    $('[data-quiz-restart]').addEventListener('click', () => {
+      answers = [];
+      showQuestion(true);
+    });
+
+    showQuestion(false);
+  }
+</script>
+
+<style is:global>
+  .hb-quiz { padding-block: clamp(8px, 2vw, 16px) clamp(48px, 7vw, 88px); }
+  .hb-quiz__card { background: var(--white); border: 1.5px solid var(--ink); padding: clamp(22px, 4vw, 40px); box-shadow: 10px 10px 0 var(--yellow); }
+  .hb-quiz__step[hidden], .hb-quiz__result[hidden] { display: none; }
+  .hb-quiz__count { font: 500 12px/1.2 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue); }
+  .hb:lang(ar) .hb-quiz__count { letter-spacing: 0; text-transform: none; }
+  .hb-quiz__q { margin-top: 12px; font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 700; line-height: 1.15; max-width: 26ch; }
+  .hb-quiz__q:focus { outline: none; }
+  .hb-quiz__opts { display: grid; gap: 14px; margin-top: 26px; }
+  @media (min-width: 640px) { .hb-quiz__opts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .hb-quiz__opt { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: start; cursor: pointer; color: inherit; }
+  .hb-quiz__opt .hb-opt__box { min-height: 112px; align-content: center; background: var(--paper); }
+  .hb-quiz__opt .hb-opt__name { font-size: 1.2rem; line-height: 1.3; font-weight: 600; }
+  .hb-quiz__opt:hover .hb-opt__box { border-color: var(--ink); box-shadow: 5px 5px 0 var(--solid); transform: translate(-2px, -2px); }
+  .hb-quiz__opt:focus-visible { outline: none; }
+  .hb-quiz__opt:focus-visible .hb-opt__box { outline: 3px solid var(--yellow); outline-offset: 3px; box-shadow: 0 0 0 6px var(--ink); }
+  .hb-quiz__nav { margin-top: 24px; }
+  .hb-quiz__nav .hb-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .hb-quiz__style { margin-top: 12px; max-width: 22ch; outline: none; }
+  .hb-quiz__desc { margin-top: 16px; font-size: 1.08rem; max-width: 56ch; color: var(--text-2); }
+  .hb-quiz__h3 { margin-top: 30px; font-weight: 700; font-size: 1.1rem; padding-top: 18px; border-top: 1.5px solid var(--ink); }
+  .hb-quiz__list { display: grid; gap: 10px; margin-top: 14px; }
+  .hb-quiz__item { display: grid; gap: 2px; padding: 14px 16px; background: var(--paper); border: 1.5px solid var(--line-2); }
+  .hb-quiz__link { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; width: fit-content; }
+  .hb-quiz__link:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+  .hb-quiz__where { font: 500 12px/1.4 var(--f-mono); color: var(--muted); }
+  .hb-quiz__none { margin-top: 14px; }
+  .hb-quiz__result .hb-actions { margin-top: 26px; }
+  .hb-quiz__note, .hb-quiz__demo { color: var(--muted); font-size: 0.92rem; line-height: 1.5; margin-top: 20px; max-width: 70ch; }
+</style>

@@ -31,6 +31,7 @@ export const meta: DemoMeta = {
       'Renovation timeline, week by week',
       'Paint and tile calculator with waste',
       'Blueprint dark theme, follows the device',
+      'Style quiz that matches you to projects',
     ],
     ar: [
       'حاسبة تسعير فورية بنطاق سعر مباشر بالدينار',
@@ -45,12 +46,13 @@ export const meta: DemoMeta = {
       'جدول زمني للترميم أسبوعاً بأسبوع',
       'حاسبة للدهان والبلاط مع الهدر',
       'مظهر داكن بطابع المخطط يتبع الجهاز',
+      'اختبار أسلوب يقترح مشاريع مناسبة',
     ],
   },
-  views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator'],
+  views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'style'],
   pages: {
-    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board', 'Timeline', 'Calculator'],
-    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد', 'الجدول الزمني', 'الحاسبة'],
+    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board', 'Timeline', 'Calculator', 'Style quiz'],
+    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد', 'الجدول الزمني', 'الحاسبة', 'اختبار الأسلوب'],
   },
   palette: [
     { name: { en: 'Site ink', ar: 'حبر الموقع' }, hex: '#13233a' },
