@@ -1,0 +1,272 @@
+---
+// Compare two or three saved estimates side by side. Reads the same list as the saved estimates.
+import { en, ar } from './strings';
+
+interface Names {
+  types: Record<string, string>;
+  finishes: Record<string, string>;
+  extras: Record<string, string>;
+  currency: string;
+  weeks: string;
+  unit: string;
+  locale: string;
+}
+interface Props { lang: 'en' | 'ar'; names: Names }
+const { lang, names } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+
+<section class="hb-sec hb-cmp" aria-labelledby="hb-cmp-h" data-cmp data-lang={lang} data-names={JSON.stringify(names)}>
+  <div class="hb-wrap">
+    <header class="hb-sechead">
+      <p class="hb-label">{s.title}</p>
+      <h2 class="hb-h2" id="hb-cmp-h">{s.title}</h2>
+      <p class="hb-cmp__intro">{s.intro}</p>
+    </header>
+
+    <fieldset class="hb-cmp__pick">
+      <legend class="hb-cmp__lbl">{s.pickLabel}</legend>
+      <ul class="hb-cmp__list" data-cmp-list></ul>
+      <p class="hb-cmp__msg" role="status" aria-live="polite" data-cmp-msg></p>
+    </fieldset>
+
+    <div class="hb-cmp__out" data-cmp-out hidden>
+      <div class="hb-cmp__scroll" data-cmp-table></div>
+      <p class="hb-cmp__summary" aria-live="polite" data-cmp-summary></p>
+    </div>
+
+    <p class="hb-cmp__demo">{s.demo}</p>
+  </div>
+</section>
+
+<script>
+  import { loadEstimates, type SavedEstimate } from '../../site/estimates';
+  import { maxCompare, rowDiffers, rowKeys, toggleSelection, totalDelta, type Item, type RowKey } from './logic';
+  import { en, ar } from './strings';
+
+  interface Names { types: Record<string, string>; finishes: Record<string, string>; extras: Record<string, string>; currency: string; weeks: string; unit: string; locale: string }
+
+  const root = document.querySelector<HTMLElement>('[data-cmp]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const s = root.dataset.lang === 'ar' ? ar : en;
+    const names: Names = JSON.parse(root.dataset.names ?? '{}');
+    const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
+    const fill = (tpl: string, v: Record<string, string | number>) => tpl.replace(/\{(\w+)\}/g, (w, k: string) => (k in v ? String(v[k]) : w));
+    const $ = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const listEl = $<HTMLUListElement>('[data-cmp-list]');
+    const msgEl = $('[data-cmp-msg]');
+    const outEl = $('[data-cmp-out]');
+    const tableEl = $('[data-cmp-table]');
+    const summaryEl = $('[data-cmp-summary]');
+
+    let saved: SavedEstimate[] = [];
+    let selected: string[] = [];
+
+    const toItem = (e: SavedEstimate): Item => ({
+      id: e.id,
+      type: e.type,
+      area: e.area,
+      finish: e.finish,
+      extras: [...e.extras],
+      base: e.estimate.base,
+      supervision: e.estimate.supervision,
+      total: e.estimate.total,
+      low: e.estimate.low,
+      high: e.estimate.high,
+      weeks: e.estimate.weeks,
+    });
+    const dateOf = (e: SavedEstimate) => new Date(e.savedAt).toLocaleDateString(names.locale, { day: 'numeric', month: 'short', year: 'numeric' });
+    const describe = (e: SavedEstimate) =>
+      `${names.types[e.type]} · ${e.area} ${names.unit} · ${names.finishes[e.finish]} · ${fmt(e.estimate.total)} ${names.currency}`;
+    const columnName = (i: number) => fill(s.column, { n: i + 1 });
+
+    function valueText(key: RowKey, it: Item): string {
+      const cur = names.currency;
+      switch (key) {
+        case 'type':
+          return names.types[it.type];
+        case 'area':
+          return `${it.area} ${names.unit}`;
+        case 'finish':
+          return names.finishes[it.finish];
+        case 'extras':
+          return it.extras.length ? it.extras.map((k) => names.extras[k]).join(', ') : s.noExtras;
+        case 'base':
+          return `${fmt(it.base)} ${cur}`;
+        case 'supervision':
+          return `${fmt(it.supervision)} ${cur}`;
+        case 'total':
+          return `${fmt(it.total)} ${cur}`;
+        case 'range':
+          return `${fmt(it.low)}–${fmt(it.high)} ${cur}`;
+        case 'weeks':
+          return `${it.weeks[0]}–${it.weeks[1]} ${names.weeks}`;
+      }
+    }
+
+    function syncPicker() {
+      listEl.querySelectorAll<HTMLInputElement>('input[type="checkbox"]').forEach((box) => {
+        const on = selected.includes(box.value);
+        box.checked = on;
+        box.disabled = !on && selected.length >= maxCompare;
+      });
+    }
+
+    function renderPicker() {
+      listEl.replaceChildren(
+        ...saved.map((e) => {
+          const li = document.createElement('li');
+          li.className = 'hb-cmp__opt';
+          const box = document.createElement('input');
+          box.type = 'checkbox';
+          box.id = `hb-cmp-${e.id}`;
+          box.value = e.id;
+          const label = document.createElement('label');
+          label.htmlFor = box.id;
+          label.className = 'hb-cmp__name';
+          label.textContent = describe(e);
+          const when = document.createElement('span');
+          when.className = 'hb-cmp__when';
+          when.textContent = dateOf(e);
+          label.append(when);
+          li.append(box, label);
+          return li;
+        })
+      );
+      syncPicker();
+    }
+
+    function renderTable() {
+      const chosen = saved.filter((e) => selected.includes(e.id)).map(toItem);
+      if (chosen.length < 2) {
+        outEl.hidden = true;
+        msgEl.textContent = chosen.length === 1 ? s.pickOne : saved.length >= 2 ? '' : s.fewer;
+        return;
+      }
+      msgEl.textContent = chosen.length === maxCompare ? s.full : '';
+      outEl.hidden = false;
+
+      const table = document.createElement('table');
+      table.className = 'hb-cmp__table';
+      const cap = document.createElement('caption');
+      cap.className = 'hb-vh';
+      cap.textContent = s.caption;
+      table.append(cap);
+
+      const head = document.createElement('thead');
+      const hr = document.createElement('tr');
+      const corner = document.createElement('th');
+      corner.scope = 'col';
+      corner.textContent = '';
+      hr.append(corner);
+      const heads = chosen.map((it, i) => {
+        const th = document.createElement('th');
+        th.scope = 'col';
+        const src = saved.find((e) => e.id === it.id)!;
+        th.textContent = `${columnName(i)} · ${dateOf(src)}`;
+        hr.append(th);
+        return th.textContent;
+      });
+      head.append(hr);
+      table.append(head);
+
+      const body = document.createElement('tbody');
+      for (const key of rowKeys) {
+        const differs = rowDiffers(chosen, key);
+        const tr = document.createElement('tr');
+        if (differs) tr.className = 'is-diff';
+        const th = document.createElement('th');
+        th.scope = 'row';
+        th.textContent = s.rows[key];
+        if (differs) {
+          const flag = document.createElement('span');
+          flag.className = 'hb-cmp__flag';
+          flag.textContent = s.differs;
+          th.append(flag);
+        }
+        tr.append(th);
+        chosen.forEach((it, i) => {
+          const td = document.createElement('td');
+          td.dataset.label = heads[i] ?? '';
+          td.textContent = valueText(key, it);
+          if (differs) td.classList.add('is-diff');
+          tr.append(td);
+        });
+        body.append(tr);
+      }
+      table.append(body);
+      tableEl.replaceChildren(table);
+
+      const ref = chosen[0];
+      summaryEl.textContent = chosen
+        .slice(1)
+        .map((it, i) => {
+          const d = totalDelta(ref, it);
+          const vars = { name: columnName(i + 1), ref: columnName(0), amount: fmt(Math.abs(d.amount)), pct: Math.abs(d.percent), cur: names.currency };
+          if (d.amount === 0) return fill(s.summary.same, vars);
+          return fill(d.amount > 0 ? s.summary.higher : s.summary.lower, vars);
+        })
+        .join(' ');
+    }
+
+    function refresh() {
+      saved = loadEstimates();
+      const known = new Set(saved.map((e) => e.id));
+      selected = selected.filter((id) => known.has(id));
+      if (selected.length === 0) selected = saved.slice(0, 2).map((e) => e.id); // start with the two newest
+      renderPicker();
+      renderTable();
+    }
+
+    listEl.addEventListener('change', (ev) => {
+      const box = ev.target as HTMLInputElement;
+      if (box.type !== 'checkbox') return;
+      selected = toggleSelection(selected, box.value);
+      syncPicker();
+      renderTable();
+    });
+    document.addEventListener('hb:saved-changed', refresh);
+    refresh();
+  }
+</script>
+
+<style is:global>
+  .hb-cmp { padding-block: clamp(48px, 7vw, 88px); border-top: 2px solid var(--ink); margin-top: clamp(40px, 6vw, 72px); background: transparent; }
+  .hb-cmp__intro { margin-top: 14px; max-width: 60ch; color: var(--text-2); }
+  .hb-cmp__pick { border: 0; margin: 28px 0 0; padding: 0; min-width: 0; }
+  .hb-cmp__lbl { font: 500 12px/1.3 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .hb:lang(ar) .hb-cmp__lbl { letter-spacing: 0; text-transform: none; }
+  .hb-cmp__list { display: grid; gap: 8px; }
+  .hb-cmp__opt { display: flex; gap: 12px; align-items: flex-start; background: var(--white); border: 1.5px solid var(--line-2); padding: 12px 14px; min-height: 44px; }
+  .hb-cmp__opt input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; accent-color: var(--solid); cursor: pointer; }
+  .hb-cmp__opt input:disabled { cursor: not-allowed; opacity: 0.5; }
+  .hb-cmp__opt input:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+  .hb-cmp__name { cursor: pointer; line-height: 1.4; }
+  .hb-cmp__when { display: block; font: 500 12px/1.4 var(--f-mono); color: var(--muted); margin-top: 2px; }
+  .hb-cmp__msg { min-height: 1.4em; margin-top: 12px; font: 500 13px/1.4 var(--f-mono); color: var(--blue); }
+  .hb-cmp__out { margin-top: 20px; display: grid; gap: 16px; }
+  .hb-cmp__out[hidden] { display: none; }
+  .hb-cmp__scroll { min-width: 0; }
+  .hb-cmp__table { width: 100%; border-collapse: collapse; background: var(--white); border: 1.5px solid var(--ink); table-layout: fixed; }
+  .hb-cmp__table th, .hb-cmp__table td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+  .hb-cmp__table thead th { font: 500 12px/1.35 var(--f-mono); color: var(--muted); letter-spacing: 0.02em; border-bottom: 1.5px solid var(--ink); }
+  .hb-cmp__table tbody th { width: 30%; font-weight: 600; }
+  .hb-cmp__table td { font-size: 15px; }
+  .hb-cmp__table .is-diff td, .hb-cmp__table td.is-diff { background: var(--yellow-soft); }
+  .hb-cmp__flag { display: inline-block; margin-inline-start: 8px; padding: 1px 6px; background: var(--yellow); color: #13233a; font: 600 11px/1.5 var(--f-mono); letter-spacing: 0.04em; text-transform: uppercase; vertical-align: 2px; }
+  .hb:lang(ar) .hb-cmp__flag { letter-spacing: 0; text-transform: none; }
+  .hb-cmp__summary { font-size: 1.02rem; line-height: 1.55; max-width: 70ch; }
+  .hb-cmp__demo { margin-top: 24px; color: var(--muted); font-size: 0.92rem; }
+  @media (max-width: 640px) {
+    .hb-cmp__table, .hb-cmp__table tbody { display: block; }
+    .hb-cmp__table thead { display: none; }
+    .hb-cmp__table tr { display: block; padding: 12px 14px; border-bottom: 1.5px solid var(--ink); }
+    .hb-cmp__table tr.is-diff { background: var(--yellow-soft); }
+    .hb-cmp__table tr.is-diff td.is-diff { background: transparent; }
+    .hb-cmp__table tbody th { display: block; width: auto; padding: 0 0 6px; border: 0; }
+    .hb-cmp__table td { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border: 0; }
+    .hb-cmp__table td::before { content: attr(data-label); color: var(--muted); font: 500 12px/1.5 var(--f-mono); flex: none; max-width: 45%; }
+  }
+</style>
