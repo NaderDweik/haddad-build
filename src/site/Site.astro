@@ -11,6 +11,8 @@ import { en as mbEn, ar as mbAr } from '../features/material-board/strings';
 import ProjectTimeline from '../features/project-timeline/ProjectTimeline.astro';
 import { en as tlEn, ar as tlAr } from '../features/project-timeline/strings';
 import PaintCalculator from '../features/paint-calculator/PaintCalculator.astro';
+import RoomPlanner from '../features/room-planner/RoomPlanner.astro';
+import { en as rpEn, ar as rpAr } from '../features/room-planner/strings';
 import ThemeToggle from '../features/blueprint-theme/ThemeToggle.astro';
 import StyleQuiz from '../features/style-quiz/StyleQuiz.astro';
 import CompareEstimates from '../features/compare-estimates/CompareEstimates.astro';
@@ -29,6 +31,7 @@ const mb = lang === 'ar' ? mbAr : mbEn;
 const tl = lang === 'ar' ? tlAr : tlEn;
 const pc = lang === 'ar' ? pcAr : pcEn;
 const sq = lang === 'ar' ? sqAr : sqEn;
+const rp = lang === 'ar' ? rpAr : rpEn;
 const cmpNames = {
   types: Object.fromEntries(projectTypes.map((k) => [k, t.quote.s1.types[k].name])),
   finishes: Object.fromEntries(finishes.map((k) => [k, t.quote.s3.levels[k].name])),
@@ -734,6 +737,14 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
 
     <section class="hb-view" data-view="calculator" aria-labelledby="hb-h-calc" hidden>
       <PaintCalculator lang={lang} />
+      <p class="hb-rp-link"><a class="hb-textlink" href="#/planner">
+        {rp.open}
+        <svg class="hb-arrow" width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+      </a></p>
+    </section>
+
+    <section class="hb-view" data-view="planner" aria-labelledby="hb-h-rp" hidden>
+      <RoomPlanner lang={lang} />
     </section>
 
     <section class="hb-view" data-view="style" aria-labelledby="hb-h-quiz" hidden>
@@ -799,6 +810,7 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
           <a class="hb-foot__alink" href="#/materials">{mb.open}</a>
           <a class="hb-foot__alink" href="#/timeline">{tl.open}</a>
           <a class="hb-foot__alink" href="#/calculator">{pc.open}</a>
+          <a class="hb-foot__alink" href="#/planner">{rp.footer}</a>
           <a class="hb-foot__alink" href="#/style">{sq.open}</a>
         </div>
         <ThemeToggle lang={lang} />
@@ -1738,7 +1750,7 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
     /* ── router ── */
     const views = $$('[data-view]');
     const navLinks = $$<HTMLAnchorElement>('[data-navlink]');
-    const routes = ['home', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'style'];
+    const routes = ['home', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'style'];
     const plan = $('[data-plan]');
     let current = '';
 

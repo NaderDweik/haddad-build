@@ -33,6 +33,7 @@ export const meta: DemoMeta = {
       'Blueprint dark theme, follows the device',
       'Style quiz that matches you to projects',
       'Compare saved estimates side by side',
+      'Room planner drawn to scale, drag or use keys',
     ],
     ar: [
       'حاسبة تسعير فورية بنطاق سعر مباشر بالدينار',
@@ -49,12 +50,13 @@ export const meta: DemoMeta = {
       'مظهر داكن بطابع المخطط يتبع الجهاز',
       'اختبار أسلوب يقترح مشاريع مناسبة',
       'مقارنة التقديرات المحفوظة جنباً إلى جنب',
+      'مخطط للغرفة بمقياس رسم، بالسحب أو بالمفاتيح',
     ],
   },
-  views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'style'],
+  views: ['', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'style'],
   pages: {
-    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board', 'Timeline', 'Calculator', 'Style quiz'],
-    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد', 'الجدول الزمني', 'الحاسبة', 'اختبار الأسلوب'],
+    en: ['Home', 'Projects', 'Services', 'Get a quote', 'Material board', 'Timeline', 'Calculator', 'Room planner', 'Style quiz'],
+    ar: ['الرئيسية', 'المشاريع', 'الخدمات', 'احسب السعر', 'لوحة المواد', 'الجدول الزمني', 'الحاسبة', 'مخطط الغرفة', 'اختبار الأسلوب'],
   },
   palette: [
     { name: { en: 'Site ink', ar: 'حبر الموقع' }, hex: '#13233a' },
