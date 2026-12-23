@@ -14,6 +14,8 @@ import PaintCalculator from '../features/paint-calculator/PaintCalculator.astro'
 import RoomPlanner from '../features/room-planner/RoomPlanner.astro';
 import PermitGuide from '../features/permit-guide/PermitGuide.astro';
 import BudgetSplitter from '../features/budget-splitter/BudgetSplitter.astro';
+import Glossary from '../features/glossary/Glossary.astro';
+import { en as glEn, ar as glAr } from '../features/glossary/strings';
 import { en as bsEn, ar as bsAr } from '../features/budget-splitter/strings';
 import { en as pmEn, ar as pmAr } from '../features/permit-guide/strings';
 import { en as rpEn, ar as rpAr } from '../features/room-planner/strings';
@@ -38,6 +40,7 @@ const sq = lang === 'ar' ? sqAr : sqEn;
 const rp = lang === 'ar' ? rpAr : rpEn;
 const pm = lang === 'ar' ? pmAr : pmEn;
 const bs = lang === 'ar' ? bsAr : bsEn;
+const gl = lang === 'ar' ? glAr : glEn;
 const cmpNames = {
   types: Object.fromEntries(projectTypes.map((k) => [k, t.quote.s1.types[k].name])),
   finishes: Object.fromEntries(finishes.map((k) => [k, t.quote.s3.levels[k].name])),
@@ -497,6 +500,10 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
         {pm.open}
         <svg class="hb-arrow" width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
       </a></p>
+      <p class="hb-tool-link"><a class="hb-textlink" href="#/glossary">
+        {gl.open}
+        <svg class="hb-arrow" width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+      </a></p>
     </section>
 
     <!-- ═══════════════════════ QUOTE ═══════════════════════ -->
@@ -769,6 +776,10 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
       <BudgetSplitter lang={lang} />
     </section>
 
+    <section class="hb-view" data-view="glossary" aria-labelledby="hb-h-gloss" hidden>
+      <Glossary lang={lang} />
+    </section>
+
     <section class="hb-view" data-view="style" aria-labelledby="hb-h-quiz" hidden>
       <StyleQuiz lang={lang} projects={projects} />
     </section>
@@ -835,6 +846,7 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
           <a class="hb-foot__alink" href="#/planner">{rp.footer}</a>
           <a class="hb-foot__alink" href="#/permits">{pm.footer}</a>
           <a class="hb-foot__alink" href="#/split">{bs.footer}</a>
+          <a class="hb-foot__alink" href="#/glossary">{gl.footer}</a>
           <a class="hb-foot__alink" href="#/style">{sq.open}</a>
         </div>
         <ThemeToggle lang={lang} />
@@ -1774,7 +1786,7 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
     /* ── router ── */
     const views = $$('[data-view]');
     const navLinks = $$<HTMLAnchorElement>('[data-navlink]');
-    const routes = ['home', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'style'];
+    const routes = ['home', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'glossary', 'style'];
     const plan = $('[data-plan]');
     let current = '';
 
