@@ -1,0 +1,113 @@
+---
+// Building words with small drawings and a search. Data and matching live in logic.ts and strings.ts.
+import { drawings, related, termIds, type TermId } from './logic';
+import { en, ar } from './strings';
+
+interface Props { lang: 'en' | 'ar' }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const other = lang === 'ar' ? en : ar;
+const otherLang = lang === 'ar' ? 'en' : 'ar';
+const total = termIds.length;
+// Everything a visitor might type for a word, in both languages, for search.
+const searchText = (id: TermId) => `${en.terms[id].name} ${en.terms[id].def} ${ar.terms[id].name} ${ar.terms[id].def}`;
+const pageOf = (id: TermId) => related[id]?.replace('#/', '') as 'permits' | 'calculator' | undefined;
+---
+
+<header class="hb-pagehead">
+  <div class="hb-wrap">
+    <p class="hb-label" data-rise style="--i:0">{s.label}</p>
+    <h1 class="hb-h1" id="hb-h-gloss" tabindex="-1" data-rise style="--i:1">{s.title}</h1>
+    <p class="hb-pagehead__intro" data-rise style="--i:2">{s.intro}</p>
+  </div>
+</header>
+
+<div class="hb-wrap hb-gl" data-gl data-lang={lang} data-rise style="--i:3">
+  <div class="hb-gl__search">
+    <label class="hb-gl__lbl" for="hb-gl-q">{s.search.label}</label>
+    <input class="hb-gl__input" id="hb-gl-q" type="search" autocomplete="off" placeholder={s.search.placeholder} data-gl-q />
+    <p class="hb-gl__count" data-gl-count aria-live="polite">{s.search.count.replace('{n}', String(total)).replace('{total}', String(total))}</p>
+  </div>
+  <p class="hb-gl__none" data-gl-none hidden>{s.search.none}</p>
+
+  <ul class="hb-gl__list" data-gl-list>
+    {termIds.map((id) => {
+      const page = pageOf(id);
+      return (
+        <li class="hb-gl__card" data-gl-item data-gl-text={searchText(id)}>
+          <svg class="hb-gl__svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            {drawings[id].map((sh) =>
+              'r' in sh ? <rect x={sh.r[0]} y={sh.r[1]} width={sh.r[2]} height={sh.r[3]} /> :
+              'l' in sh ? <line x1={sh.l[0]} y1={sh.l[1]} x2={sh.l[2]} y2={sh.l[3]} /> :
+              <path d={sh.p} />,
+            )}
+          </svg>
+          <div class="hb-gl__body">
+            <h2 class="hb-gl__name">{s.terms[id].name}</h2>
+            <p class="hb-gl__alt" lang={otherLang} dir={otherLang === 'ar' ? 'rtl' : 'ltr'}>{other.terms[id].name}</p>
+            <p class="hb-gl__def">{s.terms[id].def}</p>
+            {page && (
+              <a class="hb-textlink" href={related[id]}>
+                {s.see.replace('{page}', s.pages[page])}
+                <svg class="hb-arrow" width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+              </a>
+            )}
+          </div>
+        </li>
+      );
+    })}
+  </ul>
+  <p class="hb-gl__note">{s.note}</p>
+</div>
+
+<style is:global>
+  .hb-gl { padding-block: clamp(8px, 2vw, 16px) clamp(48px, 7vw, 88px); display: grid; gap: 24px; }
+  .hb-gl__search { display: grid; gap: 8px; max-width: 540px; }
+  .hb-gl__lbl { font: 500 12px/1.3 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .hb-gl__input {
+    width: 100%; min-height: 44px; padding: 10px 14px; font: 500 16px/1.2 var(--f-sans); color: var(--ink);
+    background: var(--white); border: 1.5px solid var(--ink); border-radius: 0;
+  }
+  .hb-gl__input:focus-visible, .hb-gl .hb-textlink:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; box-shadow: 0 0 0 6px var(--ink); }
+  .hb-gl__count { font: 400 12.5px/1.4 var(--f-mono); color: var(--muted); margin: 0; }
+  .hb-gl__none { margin: 0; font-weight: 600; color: var(--ink); }
+  .hb-gl__none[hidden], .hb-gl__card[hidden] { display: none; }
+  .hb-gl__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+  .hb-gl__card { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; padding: 16px; background: var(--white); border: 1.5px solid var(--ink); align-items: start; }
+  @media (max-width: 420px) { .hb-gl__card { grid-template-columns: minmax(0, 1fr); } }
+  .hb-gl__svg { width: 96px; height: 96px; color: var(--ink); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; background: var(--paper); }
+  .hb-gl__body { display: grid; gap: 4px; min-width: 0; justify-items: start; }
+  .hb-gl__name { font-weight: 700; font-size: 1.1rem; margin: 0; }
+  .hb-gl__alt { margin: 0; font: 500 13px/1.4 var(--f-mono); color: var(--muted); }
+  .hb-gl__def { margin: 4px 0 6px; line-height: 1.55; color: var(--text-2); }
+  .hb-gl__note { color: var(--muted); font-size: 0.92rem; line-height: 1.6; max-width: 64ch; margin: 0; }
+</style>
+
+<script>
+  import { matches } from './logic';
+  import { en, ar } from './strings';
+
+  const root = document.querySelector<HTMLElement>('[data-gl]');
+  if (root) {
+    const s = root.dataset.lang === 'ar' ? ar : en;
+    const input = root.querySelector<HTMLInputElement>('[data-gl-q]')!;
+    const count = root.querySelector<HTMLElement>('[data-gl-count]')!;
+    const none = root.querySelector<HTMLElement>('[data-gl-none]')!;
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-gl-item]'));
+
+    function apply() {
+      const q = input.value;
+      let shown = 0;
+      for (const li of items) {
+        const ok = matches(q, li.dataset.glText ?? '');
+        li.hidden = !ok;
+        if (ok) shown++;
+      }
+      count.textContent = s.search.count.replace('{n}', String(shown)).replace('{total}', String(items.length));
+      none.hidden = shown > 0;
+    }
+
+    input.addEventListener('input', apply);
+    apply();
+  }
+</script>
