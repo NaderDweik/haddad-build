@@ -1,4 +1,6 @@
 ---
+import SiteTools from '../features/site-tools/SiteTools.astro';
+import ComfortSettings from '../features/comfort-settings/ComfortSettings.astro';
 import { content, projectData } from './content';
 import { sizes, rates, projectTypes, finishes, extras as extraKeys, estimate, type ProjectType } from './pricing';
 import Interior from './Interior.astro';
@@ -795,6 +797,7 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
       <StyleQuiz lang={lang} projects={projects} />
     </section>
 
+    <ComfortSettings lang={lang} />
     <section class="hb-view hb-404" data-view="notfound" aria-labelledby="hb-h-404" hidden>
       <div class="hb-wrap">
         <p class="hb-label" data-rise style="--i:0">{t.notFound.code}</p>
@@ -868,6 +871,7 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
         </button>
       </div>
     </div>
+    <SiteTools lang={lang} />
   </footer>
 </div>
 
@@ -1798,7 +1802,7 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
     /* ── router ── */
     const views = $$('[data-view]');
     const navLinks = $$<HTMLAnchorElement>('[data-navlink]');
-    const routes = ['home', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'glossary', 'snags', 'style'];
+    const routes = ['home', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'glossary', 'snags', 'style', 'comfort'];
     const plan = $('[data-plan]');
     let current = '';
 
