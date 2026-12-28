@@ -18,6 +18,8 @@ import PaintCalculator from '../features/paint-calculator/PaintCalculator.astro'
 import RoomPlanner from '../features/room-planner/RoomPlanner.astro';
 import PermitGuide from '../features/permit-guide/PermitGuide.astro';
 import BudgetSplitter from '../features/budget-splitter/BudgetSplitter.astro';
+import PaymentSchedule from '../features/payment-schedule/PaymentSchedule.astro';
+import { en as psEn, ar as psAr } from '../features/payment-schedule/strings';
 import Glossary from '../features/glossary/Glossary.astro';
 import { en as glEn, ar as glAr } from '../features/glossary/strings';
 import { en as bsEn, ar as bsAr } from '../features/budget-splitter/strings';
@@ -46,6 +48,7 @@ const sq = lang === 'ar' ? sqAr : sqEn;
 const rp = lang === 'ar' ? rpAr : rpEn;
 const pm = lang === 'ar' ? pmAr : pmEn;
 const bs = lang === 'ar' ? bsAr : bsEn;
+const ps = lang === 'ar' ? psAr : psEn;
 const sn = lang === 'ar' ? snAr : snEn;
 const gl = lang === 'ar' ? glAr : glEn;
 const cmpNames = {
@@ -749,6 +752,10 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
       </div>
       <Saved lang={lang} />
       <CompareEstimates lang={lang} names={cmpNames} />
+      <p class="hb-tool-link"><a class="hb-textlink" href="#/payments">
+        {ps.open}
+        <svg class="hb-arrow" width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+      </a></p>
       <p class="hb-tool-link"><a class="hb-textlink" href="#/split">
         {bs.open}
         <svg class="hb-arrow" width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
@@ -786,6 +793,8 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
     <section class="hb-view" data-view="split" aria-labelledby="hb-h-split" hidden>
       <BudgetSplitter lang={lang} />
     </section>
+
+    <PaymentSchedule lang={lang} />
 
     <section class="hb-view" data-view="glossary" aria-labelledby="hb-h-gloss" hidden>
       <Glossary lang={lang} />
@@ -1806,7 +1815,7 @@ const pct = (v: number, min: number, max: number) => `${(((v - min) / (max - min
     /* ── router ── */
     const views = $$('[data-view]');
     const navLinks = $$<HTMLAnchorElement>('[data-navlink]');
-    const routes = ['home', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'glossary', 'snags', 'style', 'comfort', 'offline', 'privacy'];
+    const routes = ['home', 'projects', 'services', 'quote', 'materials', 'timeline', 'calculator', 'planner', 'permits', 'split', 'payments', 'glossary', 'snags', 'style', 'comfort', 'offline', 'privacy'];
     const plan = $('[data-plan]');
     let current = '';
 
