@@ -1,0 +1,253 @@
+---
+// Handover warranty tracker: items, trade, cover and a countdown, plus a draft fix request to copy.
+// Rules in logic.ts, wording in strings.ts.
+import type { Lang } from '../../types';
+import { en, ar } from './strings';
+import { covers, trades } from './logic';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const locale = lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB';
+---
+<section class="hb-view kt-view" data-view="warranty" aria-labelledby="hb-h-warranty" hidden>
+  <div class="hb-wrap hb-wt" data-wt data-locale={locale} data-copy={JSON.stringify(s)}>
+    <p class="hb-label">{s.label}</p>
+    <h1 class="hb-h1" id="hb-h-warranty" tabindex="-1">{s.title}</h1>
+    <p class="kt-lead">{s.intro}</p>
+    <p class="hb-wt__warn">{s.safety}</p>
+
+    <div class="kt-grid">
+      <section class="kt-card" aria-labelledby="hb-wt-add">
+        <h2 id="hb-wt-add">{s.form.title}</h2>
+        <form data-wt-form novalidate>
+          <label class="kt-field">{s.form.item}<input type="text" maxlength="80" autocomplete="off" data-wt-item aria-describedby="hb-wt-item-hint" /></label>
+          <p class="hb-wt__hint" id="hb-wt-item-hint">{s.form.itemHint}</p>
+          <label class="kt-field">{s.form.trade}
+            <select data-wt-trade>{trades.map((t) => <option value={t}>{s.trades[t]}</option>)}</select>
+          </label>
+          <label class="kt-field">{s.form.handover}<input type="date" data-wt-handover aria-describedby="hb-wt-date-hint" /></label>
+          <p class="hb-wt__hint" id="hb-wt-date-hint">{s.form.handoverHint}</p>
+          <label class="kt-field">{s.form.cover}
+            <select data-wt-cover>{covers.map((c) => <option value={String(c)} selected={c === 12}>{s.covers[c]}</option>)}</select>
+          </label>
+          <button class="hb-btn hb-btn--yellow" type="submit">{s.form.add}</button>
+        </form>
+        <p class="kt-status" role="status" aria-live="polite" data-wt-status></p>
+      </section>
+
+      <section class="kt-card" aria-labelledby="hb-wt-list">
+        <h2 id="hb-wt-list">{s.list.title}</h2>
+        <ol class="hb-wt__list" data-wt-list></ol>
+        <p data-wt-none>{s.list.none}</p>
+      </section>
+    </div>
+
+    <section class="kt-card" aria-labelledby="hb-wt-draft" data-wt-draft hidden>
+      <h2 id="hb-wt-draft">{s.draft.title}</h2>
+      <div class="hb-wt__draft">
+        <div>
+          <label class="kt-field">{s.draft.pick}<select data-wt-pick></select></label>
+          <label class="kt-field">{s.draft.note}<textarea rows="4" maxlength="300" data-wt-note aria-describedby="hb-wt-note-hint"></textarea></label>
+          <p class="hb-wt__hint" id="hb-wt-note-hint">{s.draft.noteHint}</p>
+          <div class="kt-row">
+            <button class="hb-btn hb-btn--line" type="button" data-wt-make>{s.draft.make}</button>
+          </div>
+        </div>
+        <div>
+          <label class="kt-field">{s.draft.out}<textarea rows="10" readonly data-wt-out></textarea></label>
+          <div class="kt-row">
+            <button class="hb-btn hb-btn--yellow" type="button" data-wt-copy>{s.draft.copy}</button>
+          </div>
+        </div>
+      </div>
+      <p class="kt-status" role="status" aria-live="polite" data-wt-dstatus></p>
+    </section>
+    <p class="hb-wt__note">{s.note}</p>
+  </div>
+</section>
+
+<style is:global>
+  .hb-wt { display: grid; gap: 22px; max-width: 1040px; }
+  .hb-wt__hint { margin: -6px 0 14px; font-size: 0.9rem; line-height: 1.5; color: var(--muted); }
+  .hb-wt__warn { margin: 0; max-width: 70ch; line-height: 1.6; color: var(--muted); border-inline-start: 4px solid var(--yellow); padding-inline-start: 14px; }
+  .hb-wt__note { margin: 0; max-width: 70ch; font-size: 0.9rem; line-height: 1.6; color: var(--muted); }
+  .hb-wt form { display: block; }
+  .hb-wt textarea { box-sizing: border-box; width: 100%; min-width: 0; padding: 10px 12px; font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 60%, transparent); border-radius: 10px; resize: vertical; }
+  .hb-wt textarea[readonly] { background: color-mix(in srgb, currentColor 5%, transparent); }
+  .hb-wt__list { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+  .hb-wt__tag { position: relative; min-width: 0; display: grid; gap: 8px; align-content: start; padding: 16px 16px 14px; background: var(--white); border: 1.5px solid var(--ink); border-inline-start-width: 8px; }
+  .hb-wt__tag[data-status='ending'] { border-inline-start-color: var(--yellow); }
+  .hb-wt__tag[data-status='expired'] { border-color: var(--line); border-inline-start-color: var(--muted); background: repeating-linear-gradient(135deg, transparent 0 9px, var(--blue-soft) 9px 10px), var(--paper); color: var(--muted); }
+  .hb-wt__row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
+  .hb-wt__chip { display: inline-flex; align-items: center; min-height: 26px; padding: 2px 8px; border: 1.5px solid currentColor; font: 600 12px/1 var(--f-mono); text-transform: uppercase; letter-spacing: 0.05em; }
+  .hb-wt__tag[data-status='ending'] .hb-wt__chip { background: var(--yellow); color: var(--solid); border-color: var(--solid); }
+  .hb-wt__name { margin: 4px 0 0; font-size: 1.1rem; line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
+  .hb-wt__left { margin: 0; font: 600 1.25rem/1.25 var(--f-mono); font-variant-numeric: tabular-nums; }
+  .hb-wt__span { margin: 0; font-size: 0.88rem; line-height: 1.5; color: var(--muted); }
+  .hb-wt__meter { position: relative; height: 12px; border: 1.5px solid currentColor; background: transparent; overflow: hidden; }
+  .hb-wt__fill { position: absolute; inset-block: 0; inset-inline-start: 0; background: currentColor; opacity: 0.55; }
+  .hb-wt__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hb-wt__acts .hb-btn { min-height: 44px; padding-block: 8px; }
+  .hb-wt__draft { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+  .hb-wt__draft > div { min-width: 0; }
+  .hb-wt [data-wt-out] { font-size: 0.95rem; line-height: 1.6; }
+  @media (prefers-reduced-motion: reduce) { .hb-wt * { transition: none !important; } }
+</style>
+
+<script>
+  import { KEY, daysBetween, draftFix, readList, sortItems, statusOf, validateNew, ymd, type Item } from './logic';
+  import type { en } from './strings';
+
+  const root = document.querySelector<HTMLElement>('[data-wt]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const s = JSON.parse(root.dataset.copy ?? '{}') as typeof en;
+    const locale = root.dataset.locale ?? 'en-GB';
+    const q = <T extends HTMLElement>(n: string) => root.querySelector<T>(`[data-wt-${n}]`)!;
+    const form = q<HTMLFormElement>('form');
+    const itemIn = q<HTMLInputElement>('item');
+    const tradeIn = q<HTMLSelectElement>('trade');
+    const handoverIn = q<HTMLInputElement>('handover');
+    const coverIn = q<HTMLSelectElement>('cover');
+    const status = q('status');
+    const list = q<HTMLOListElement>('list');
+    const none = q('none');
+    const draft = q('draft');
+    const pick = q<HTMLSelectElement>('pick');
+    const note = q<HTMLTextAreaElement>('note');
+    const make = q<HTMLButtonElement>('make');
+    const out = q<HTMLTextAreaElement>('out');
+    const copy = q<HTMLButtonElement>('copy');
+    const dstatus = q('dstatus');
+
+    const fill = (t: string, v: Record<string, string | number>) => Object.entries(v).reduce((x, [k, val]) => x.replaceAll(`{${k}}`, String(val)), t);
+    const shortDate = (d: string) => {
+      const [y, m, day] = d.split('-').map(Number);
+      return new Date(y, m - 1, day).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+    };
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text) e.textContent = text;
+      return e;
+    };
+    const today = () => ymd(new Date());
+
+    const readStore = (): Item[] => { try { return readList(localStorage.getItem(KEY)); } catch { return []; } };
+    const writeStore = (items: Item[]): boolean => {
+      try { localStorage.setItem(KEY, JSON.stringify(items)); return true; } catch { return false; }
+    };
+    let items: Item[] = readStore();
+    const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+
+    const leftText = (days: number) => (days < 0 ? fill(s.left.ended, { n: -days }) : days === 0 ? s.left.today : fill(s.left.days, { n: days }));
+
+    const render = () => {
+      const now = today();
+      const sorted = sortItems(items, now);
+      none.hidden = sorted.length > 0;
+      draft.hidden = sorted.length === 0;
+
+      list.replaceChildren(...sorted.map((it) => {
+        const { days, status: st, end } = statusOf(it, now);
+        const li = el('li', 'hb-wt__tag');
+        li.dataset.status = st;
+        const head = el('div', 'hb-wt__row');
+        head.append(el('span', 'hb-wt__chip', s.trades[it.trade]), el('span', 'hb-wt__chip', s.status[st]));
+        const total = daysBetween(it.handover, end) + 1;
+        const used = Math.min(100, Math.max(0, (daysBetween(it.handover, now) / total) * 100));
+        const meter = el('div', 'hb-wt__meter');
+        meter.setAttribute('aria-hidden', 'true');
+        const fillEl = el('span', 'hb-wt__fill');
+        fillEl.style.width = `${used}%`;
+        meter.append(fillEl);
+        const acts = el('div', 'hb-wt__acts');
+        const draftBtn = el('button', 'hb-btn hb-btn--line', s.fromItem);
+        draftBtn.type = 'button';
+        draftBtn.setAttribute('aria-label', fill(s.fromLabel, { item: it.item }));
+        draftBtn.addEventListener('click', () => {
+          pick.value = it.id;
+          draft.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+          note.focus({ preventScroll: true });
+        });
+        const rm = el('button', 'hb-btn hb-btn--line', s.list.remove);
+        rm.type = 'button';
+        rm.setAttribute('aria-label', fill(s.list.removeLabel, { item: it.item }));
+        rm.addEventListener('click', () => {
+          items = items.filter((x) => x.id !== it.id);
+          if (!writeStore(items)) status.textContent = s.errors.save;
+          render();
+          status.textContent = fill(s.removed, { item: it.item });
+          (list.querySelector('button') ?? itemIn).focus();
+        });
+        acts.append(draftBtn, rm);
+        li.append(
+          head,
+          el('h3', 'hb-wt__name', it.item),
+          el('p', 'hb-wt__left', leftText(days)),
+          el('p', 'hb-wt__span', fill(s.span, { from: shortDate(it.handover), to: shortDate(end) })),
+          meter,
+          acts,
+        );
+        return li;
+      }));
+
+      const keep = pick.value;
+      pick.replaceChildren(...sorted.map((it) => {
+        const o = el('option', '', it.item);
+        o.value = it.id;
+        return o;
+      }));
+      if (sorted.some((it) => it.id === keep)) pick.value = keep;
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const res = validateNew({ item: itemIn.value, trade: tradeIn.value, handover: handoverIn.value, months: coverIn.value }, items.length, today());
+      if (!res.ok) {
+        status.textContent = s.errors[res.why];
+        (res.why === 'item' ? itemIn : res.why === 'date' || res.why === 'future' ? handoverIn : res.why === 'trade' ? tradeIn : coverIn).focus();
+        return;
+      }
+      const next: Item = { id: newId(), ...res.item };
+      items = [...items, next];
+      const saved = writeStore(items);
+      itemIn.value = '';
+      render();
+      status.textContent = saved ? fill(s.added, { item: next.item }) : s.errors.save;
+      itemIn.focus();
+    });
+
+    make.addEventListener('click', () => {
+      const it = items.find((x) => x.id === pick.value);
+      if (!it) { dstatus.textContent = s.draft.needItem; return; }
+      const text = draftFix(it, note.value, today(), s.draft.text);
+      out.value = text;
+      dstatus.textContent = '';
+    });
+
+    copy.addEventListener('click', async () => {
+      if (!out.value) { dstatus.textContent = s.draft.none; return; }
+      try {
+        await navigator.clipboard.writeText(out.value);
+        dstatus.textContent = s.draft.copied;
+      } catch {
+        out.focus();
+        out.select();
+        dstatus.textContent = s.draft.copyFail;
+      }
+    });
+
+    window.addEventListener('hashchange', () => {
+      if (!location.hash.startsWith('#/warranty')) return;
+      items = readStore();
+      handoverIn.max = today();
+      status.textContent = '';
+      render();
+    });
+    handoverIn.value = today();
+    handoverIn.max = today();
+    render();
+  }
+</script>
