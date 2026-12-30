@@ -1,0 +1,273 @@
+---
+// Share a saved estimate by link. Without a link in the address this page makes one; with one it shows the
+// shared estimate read only, beside one of the visitor's own. Rules in logic.ts, wording in strings.ts.
+import type { Lang } from '../../types';
+import { en, ar } from './strings';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const locale = lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB';
+---
+<section class="hb-view kt-view" data-view="share" aria-labelledby="hb-h-share" hidden>
+  <div class="hb-wrap hb-se" data-se data-locale={locale} data-copy={JSON.stringify(s)}>
+    <p class="hb-label">{s.label}</p>
+    <h1 class="hb-h1" id="hb-h-share" tabindex="-1" data-se-h1>{s.title}</h1>
+    <p class="kt-lead" data-se-lead>{s.intro}</p>
+
+    <div class="hb-se__maker" data-se-sender>
+      <div class="kt-grid">
+        <section class="kt-card" aria-labelledby="hb-se-pick">
+          <h2 id="hb-se-pick">{s.sender.title}</h2>
+          <label class="kt-field">{s.sender.estimate}<select data-se-pick></select></label>
+          <p data-se-none hidden>{s.sender.none} <a class="hb-textlink" href="#/quote">{s.sender.goQuote}</a></p>
+          <p class="hb-se__hint">{s.sender.hint}</p>
+          <button class="hb-btn hb-btn--yellow" type="button" data-se-make>{s.sender.make}</button>
+        </section>
+        <section class="kt-card" aria-labelledby="hb-se-out" data-se-outbox hidden>
+          <h2 id="hb-se-out">{s.sender.out}</h2>
+          <label class="kt-field">{s.sender.out}<textarea rows="5" readonly dir="ltr" data-se-link></textarea></label>
+          <button class="hb-btn hb-btn--line" type="button" data-se-copy>{s.sender.copy}</button>
+          <p class="kt-status" role="status" aria-live="polite" data-se-status></p>
+        </section>
+      </div>
+    </div>
+
+    <div class="hb-se__reader" data-se-reader hidden>
+      <div class="kt-grid">
+        <section class="kt-card hb-se__card" aria-labelledby="hb-se-job">
+          <p class="hb-se__saved" data-se-saved></p>
+          <h2 id="hb-se-job" data-se-job></h2>
+          <p class="hb-se__total"><span class="hb-se__amt" data-se-total></span></p>
+          <p class="hb-se__rlabel" id="hb-se-range">{s.reader.range}</p>
+          <div class="hb-se__range" role="img" aria-labelledby="hb-se-range hb-se-rtext">
+            <span class="hb-se__end" data-se-lo></span>
+            <span class="hb-se__track"><span class="hb-se__mark" data-se-mark></span></span>
+            <span class="hb-se__end" data-se-hi></span>
+          </div>
+          <p class="hb-se__hint" id="hb-se-rtext" data-se-rtext></p>
+          <dl class="hb-se__facts">
+            <dt>{s.reader.weeks}</dt><dd data-se-weeks></dd>
+            <dt>{s.compare.rows.base}</dt><dd data-se-base></dd>
+            <dt>{s.compare.rows.supervision}</dt><dd data-se-sup></dd>
+            <dt>{s.reader.extras}</dt><dd data-se-extras></dd>
+          </dl>
+          <p class="hb-se__note">{s.reader.note}</p>
+          <a class="hb-btn hb-btn--line" href="#/quote">{s.reader.quote}</a>
+        </section>
+
+        <section class="kt-card" aria-labelledby="hb-se-cmp">
+          <h2 id="hb-se-cmp">{s.compare.title}</h2>
+          <label class="kt-field">{s.compare.pick}<select data-se-own></select></label>
+          <p data-se-cnone hidden>{s.compare.none} <a class="hb-textlink" href="#/quote">{s.sender.goQuote}</a></p>
+          <table class="hb-se__table" data-se-table hidden>
+            <thead><tr><th scope="col"></th><th scope="col">{s.compare.shared}</th><th scope="col">{s.compare.yours}</th><th scope="col"></th></tr></thead>
+            <tbody data-se-rows></tbody>
+          </table>
+          <p class="kt-status" role="status" aria-live="polite" data-se-delta></p>
+        </section>
+      </div>
+      <p class="hb-se__back"><a class="hb-textlink" href="#/share">{s.reader.own}</a></p>
+    </div>
+
+    <div class="hb-se__broken" data-se-broken hidden>
+      <p class="kt-status" role="alert">{s.reader.broken}</p>
+      <p><a class="hb-textlink" href="#/share">{s.reader.own}</a></p>
+    </div>
+    <p class="hb-se__note">{s.note}</p>
+  </div>
+</section>
+
+<style is:global>
+  .hb-se { display: grid; gap: 22px; max-width: 1040px; }
+  .hb-se__hint { margin: -6px 0 14px; font-size: 0.9rem; line-height: 1.5; color: var(--muted); }
+  .hb-se__note { margin: 0; max-width: 70ch; font-size: 0.9rem; line-height: 1.6; color: var(--muted); }
+  .hb-se__back { margin: 0; }
+  .hb-se textarea { box-sizing: border-box; width: 100%; min-width: 0; padding: 10px 12px; font: 0.95rem/1.5 var(--f-mono); color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 60%, transparent); border-radius: 10px; overflow-wrap: anywhere; }
+  .hb-se textarea[readonly] { background: color-mix(in srgb, currentColor 5%, transparent); }
+  .hb-se__saved { margin: 0 0 6px; font: 500 12px/1.3 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .hb-se__card h2 { margin-bottom: 8px; }
+  .hb-se__total { margin: 0 0 18px; }
+  .hb-se__amt { font: 700 clamp(2rem, 6vw, 2.8rem)/1.1 var(--f-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .hb-se__rlabel { margin: 0 0 8px; font-weight: 600; }
+  .hb-se__range { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; }
+  .hb-se__end { flex: none; font: 500 14px/1 var(--f-mono); font-variant-numeric: tabular-nums; }
+  .hb-se__track { position: relative; flex: 1; min-width: 60px; height: 22px; border: 2px solid var(--ink); background: var(--blue-soft); }
+  .hb-se__mark { position: absolute; top: -7px; bottom: -7px; width: 4px; margin-inline-start: -2px; inset-inline-start: 50%; background: var(--ink); }
+  .hb-se__mark::before { content: ''; position: absolute; top: -4px; inset-inline-start: -5px; width: 10px; height: 10px; background: var(--yellow); border: 2px solid var(--ink); border-radius: 50%; }
+  .hb-se__facts { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 18px 0; }
+  .hb-se__facts dt { color: var(--muted); }
+  .hb-se__facts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .hb-se__table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  .hb-se__table th, .hb-se__table td { padding: 9px 6px; text-align: start; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  .hb-se__table th { font-weight: 600; color: var(--muted); }
+  .hb-se__table td:nth-child(2), .hb-se__table td:nth-child(3) { font-variant-numeric: tabular-nums; }
+  .hb-se__table tr[data-diff='yes'] td:first-child { font-weight: 700; border-inline-start: 4px solid var(--yellow); padding-inline-start: 8px; }
+  .hb-se__flag { white-space: nowrap; display: inline-flex; min-height: 24px; align-items: center; padding: 2px 6px; border: 1.5px solid currentColor; font: 600 11px/1 var(--f-mono); text-transform: uppercase; letter-spacing: 0.04em; }
+  .hb-se__table tr[data-diff='yes'] .hb-se__flag { background: var(--yellow); color: var(--solid); border-color: var(--solid); }
+  .hb-se__broken { display: grid; gap: 10px; }
+  .hb-se .kt-field select { min-height: 46px; }
+  @media (prefers-reduced-motion: reduce) { .hb-se * { transition: none !important; } }
+</style>
+
+<script>
+  import { loadEstimates, type SavedEstimate } from '../../site/estimates';
+  import { rowDiffers, rowKeys, totalDelta, type RowKey } from '../compare-estimates/logic';
+  import { decodeLink, encodeLink, markAt, toItem, toShared, validShared, type Shared } from './logic';
+  import type { en } from './strings';
+
+  const root = document.querySelector<HTMLElement>('[data-se]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const s = JSON.parse(root.dataset.copy ?? '{}') as typeof en;
+    const locale = root.dataset.locale ?? 'en-GB';
+    const q = <T extends HTMLElement>(n: string) => root.querySelector<T>(`[data-se-${n}]`)!;
+    const sender = q('sender');
+    const reader = q('reader');
+    const broken = q('broken');
+    const pick = q<HTMLSelectElement>('pick');
+    const none = q('none');
+    const make = q<HTMLButtonElement>('make');
+    const outbox = q('outbox');
+    const link = q<HTMLTextAreaElement>('link');
+    const copy = q<HTMLButtonElement>('copy');
+    const status = q('status');
+    const own = q<HTMLSelectElement>('own');
+    const cnone = q('cnone');
+    const table = q<HTMLTableElement>('table');
+    const rows = q<HTMLTableSectionElement>('rows');
+    const delta = q('delta');
+
+    const money = (n: number) => `${Math.round(n).toLocaleString(locale)} ${s.jod}`;
+    const fill = (t: string, v: Record<string, string | number>) => Object.entries(v).reduce((x, [k, val]) => x.replaceAll(`{${k}}`, String(val)), t);
+    const shortDate = (d: string) => {
+      const [y, m, day] = d.split('-').map(Number);
+      return new Date(y, m - 1, day).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+    };
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text) e.textContent = text;
+      return e;
+    };
+    const jobName = (v: { t: string; a: number; f: string }) =>
+      fill(s.reader.job, { type: s.types[v.t as keyof typeof s.types], area: v.a, finish: s.finishes[v.f as keyof typeof s.finishes] });
+    const label = (e: SavedEstimate) => `${fill(s.reader.job, { type: s.types[e.type], area: String(e.area), finish: s.finishes[e.finish] })} · ${money(Math.round(e.estimate.total))}`;
+
+    const fillPicker = (list: SavedEstimate[], select: HTMLSelectElement) => {
+      const keep = select.value;
+      select.replaceChildren(...list.map((e) => {
+        const o = el('option', '', label(e));
+        o.value = e.id;
+        return o;
+      }));
+      if (list.some((e) => e.id === keep)) select.value = keep;
+    };
+
+    const showSender = () => {
+      sender.hidden = false;
+      reader.hidden = true;
+      broken.hidden = true;
+      q('h1').textContent = s.title;
+      q('lead').textContent = s.intro;
+      const list = loadEstimates();
+      fillPicker(list, pick);
+      none.hidden = list.length > 0;
+      make.hidden = list.length === 0;
+      outbox.hidden = true;
+      status.textContent = '';
+    };
+
+    make.addEventListener('click', () => {
+      const est = loadEstimates().find((e) => e.id === pick.value);
+      if (!est) { status.textContent = s.sender.none; return; }
+      const enc = encodeLink(toShared(est));
+      if (!enc) { status.textContent = s.sender.tooLong; outbox.hidden = true; return; }
+      link.value = `${location.href.split('#')[0]}#/share?d=${enc}`;
+      outbox.hidden = false;
+      status.textContent = '';
+    });
+
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(link.value);
+        status.textContent = s.sender.copied;
+      } catch {
+        link.focus();
+        link.select();
+        status.textContent = s.sender.copyFail;
+      }
+    });
+
+    const showReader = (sh: Shared) => {
+      sender.hidden = true;
+      broken.hidden = true;
+      reader.hidden = false;
+      q('h1').textContent = s.reader.title;
+      q('lead').textContent = s.reader.intro;
+      q('saved').textContent = fill(s.reader.saved, { date: shortDate(sh.s) });
+      q('job').textContent = jobName(sh);
+      q('total').textContent = money(sh.tot);
+      q('lo').textContent = money(sh.lo);
+      q('hi').textContent = money(sh.hi);
+      const mark = q('mark');
+      mark.style.insetInlineStart = `${markAt(sh)}%`;
+      q('rtext').textContent = fill(s.reader.marker, { p: Math.round(markAt(sh)) });
+      q('weeks').textContent = fill(s.reader.weeksValue, { a: sh.w[0], b: sh.w[1] });
+      q('base').textContent = money(sh.base);
+      q('sup').textContent = money(sh.sup);
+      q('extras').textContent = sh.x.length ? sh.x.map((x) => s.extraNames[x]).join(', ') : s.reader.noExtras;
+
+      const list = loadEstimates();
+      fillPicker(list, own);
+      cnone.hidden = list.length > 0;
+      table.hidden = list.length === 0;
+      if (!list.length) { q('delta').textContent = ''; return; }
+      const mine = list.find((e) => e.id === own.value) ?? list[0];
+      const items = [toItem('shared', sh), toItem(mine.id, toShared(mine))];
+      rows.replaceChildren(...rowKeys.map((key: RowKey) => {
+        const diff = rowDiffers(items, key);
+        const tr = el('tr');
+        tr.dataset.diff = diff ? 'yes' : 'no';
+        const cell = (it: (typeof items)[number]) => {
+          const text = {
+            type: () => s.types[it.type as keyof typeof s.types],
+            area: () => `${it.area} ${s.reader.sqm}`,
+            finish: () => s.finishes[it.finish as keyof typeof s.finishes],
+            extras: () => (it.extras.length ? it.extras.map((x) => s.extraNames[x as keyof typeof s.extraNames]).join(', ') : s.reader.noExtras),
+            base: () => money(it.base),
+            supervision: () => money(it.supervision),
+            total: () => money(it.total),
+            range: () => `${money(it.low)} – ${money(it.high)}`,
+            weeks: () => fill(s.reader.weeksValue, { a: it.weeks[0], b: it.weeks[1] }),
+          }[key]();
+          return el('td', '', text);
+        };
+        const flag = el('span', 'hb-se__flag', diff ? s.compare.differs : s.compare.same);
+        tr.append(el('th', '', s.compare.rows[key]), cell(items[0]), cell(items[1]));
+        const last = el('td');
+        last.append(flag);
+        tr.append(last);
+        return tr;
+      }));
+
+      const d = totalDelta(items[0], items[1]);
+      delta.textContent = d.amount === 0
+        ? s.compare.equal
+        : fill(s.compare.delta, { amount: Math.abs(d.amount).toLocaleString(locale), pct: Math.abs(d.percent), dir: d.amount > 0 ? s.compare.more : s.compare.less });
+    };
+
+    const route = () => {
+      if (!location.hash.startsWith('#/share')) return;
+      const query = new URLSearchParams(location.hash.split('?')[1] ?? '');
+      if (!query.has('d')) { showSender(); return; }
+      const sh = validShared(decodeLink(query.get('d')));
+      if (sh) showReader(sh);
+      else { sender.hidden = true; reader.hidden = true; broken.hidden = false; q('h1').textContent = s.title; q('lead').textContent = s.intro; }
+    };
+
+    own.addEventListener('change', route);
+    window.addEventListener('hashchange', route);
+    route();
+  }
+</script>
